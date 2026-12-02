@@ -1,0 +1,14 @@
+# employee-cache (nginx proxy_cache) verification 20261202-221800 — 맥북(VPN)에서 curl, 순차 200회
+
+## 콜드 → 웜 (복제본 2개라 각 복제본 첫 요청은 MISS)
+GET /api/employees http=200 time=0.106283s X-Cache-Status: EXPIRED
+GET /api/employees http=200 time=0.155216s X-Cache-Status: EXPIRED
+GET /api/employees http=200 time=0.029272s X-Cache-Status: HIT
+GET /api/employees http=200 time=0.053728s X-Cache-Status: HIT
+
+## POST 는 캐시 우회 (201), 직후 GET 은 TTL(30s) 안이라 HIT
+POST /api/employees http=201 GET /api/employees http=200 X-Cache-Status: HIT
+
+## 같은 payload 200회 비교
+cache HIT (/api/employees)           n=200 avg=65.3ms p50=43.2ms p95=152.1ms max=307.5ms status={'EXPIRED': 2, 'HIT': 198}
+cache MISS (?nocache=N → app+DB)     n=200 avg=80.4ms p50=55.1ms p95=195.0ms max=320.1ms status={'MISS': 29, 'EXPIRED': 171}

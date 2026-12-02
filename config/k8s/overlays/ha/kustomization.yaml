@@ -1,0 +1,5 @@
+# 운영 구성 (기본): 앱 replicas 2, NetworkPolicy, PDB 포함. 측정·시나리오 "개선 후" 기준.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

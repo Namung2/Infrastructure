@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: d2house
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: d2house
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - mysql.yaml
+  - mongodb.yaml
+  - redis.yaml
+  - employee-service.yaml
+  - employee-cache.yaml
+  - approval-request-service.yaml
+  - approval-processing-service.yaml
+  - notification-service.yaml
+  - dashboard.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+  - backup.yaml
+configMapGenerator:
+  - name: dashboard-html
+    files:
+      - index.html=dashboard/index.html
+generatorOptions:
+  disableNameSuffixHash: true
+# 이미지는 :latest 대신 다이제스트로 고정한다 (재현성, trivy KSV-0013). 갱신: config/scripts/pin-images.sh
+images:
+  - name: namung/employee-service
+    newName: namung/employee-service
+    digest: sha256:582c7fe3cc6586ef9e41dd7e6922fc4933ff85c82dca72aca3387ead6bee02a9
+  - name: namung/approval-request-service
+    newName: namung/approval-request-service
+    digest: sha256:de8e6f7531f59c5e7da7d8f32de31a2405af22901063ed4cd36906530696699d
+  - name: namung/approval-processing-service
+    newName: namung/approval-processing-service
+    digest: sha256:8da623c48a86a630055cb45f705c11bbfb05a8e290feafccd398fc2351e85a36
+  - name: namung/notification-service
+    newName: namung/notification-service
+    digest: sha256:e597109ef3e13ee11fbec23317336c0d2d19ca0af77c75215ccfc4dbb74721d6

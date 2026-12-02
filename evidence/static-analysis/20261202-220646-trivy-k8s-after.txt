@@ -1,0 +1,358 @@
+Report Summary
+┌──────────────┬────────────┬───────────────────┐
+│    Target    │    Type    │ Misconfigurations │
+├──────────────┼────────────┼───────────────────┤
+│ d2house.yaml │ kubernetes │        20         │
+└──────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+d2house.yaml (kubernetes)
+=========================
+Tests: 121 (SUCCESSES: 101, FAILURES: 20)
+Failures: 20 (LOW: 8, MEDIUM: 8, HIGH: 4, CRITICAL: 0)
+KSV-0014 (HIGH): Container 'mongodb' of StatefulSet 'mongodb' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ d2house.yaml:1236-1296
+────────────────────────────────────────
+1236 ┌       - args:
+1237 │         - --wiredTigerCacheSizeGB
+1238 │         - "0.25"
+1239 │         - --auth
+1240 │         env:
+1241 │         - name: MONGO_INITDB_ROOT_USERNAME
+1242 │           valueFrom:
+1243 │             secretKeyRef:
+1244 └               key: username
+....   
+────────────────────────────────────────
+KSV-0014 (HIGH): Container 'mongodump' of CronJob 'mongodb-backup' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ d2house.yaml:1445-1488
+────────────────────────────────────────
+1445 ┌           - args:
+1446 │             - |
+1447 │               set -e
+1448 │               TS=$(date +%Y%m%d-%H%M%S)
+1449 │               mkdir -p /backup/mongodb
+1450 │               mongodump --host mongodb-0.mongodb --username "$MONGO_USERNAME" --password "$MONGO_PASSWORD" --authenticationDatabase admin --db "$MONGO_DATABASE" --archive=/backup/mongodb/erp-$TS.archive.gz --gzip
+1451 │               find /backup/mongodb -name '*.archive.gz' -mtime +7 -delete
+1452 │               ls -la /backup/mongodb | tail -3
+1453 └             command:
+....   
+────────────────────────────────────────
+KSV-0014 (HIGH): Container 'mysql' of StatefulSet 'mysql' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ d2house.yaml:1334-1403
+────────────────────────────────────────
+1334 ┌       - args:
+1335 │         - --innodb-buffer-pool-size=128M
+1336 │         - --performance-schema=OFF
+1337 │         - --max-connections=100
+1338 │         - --require-secure-transport=OFF
+1339 │         env:
+1340 │         - name: MYSQL_ROOT_PASSWORD
+1341 │           valueFrom:
+1342 └             secretKeyRef:
+....   
+────────────────────────────────────────
+KSV-0014 (HIGH): Container 'mysqldump' of CronJob 'mysql-backup' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ d2house.yaml:1533-1571
+────────────────────────────────────────
+1533 ┌           - args:
+1534 │             - |
+1535 │               set -e
+1536 │               TS=$(date +%Y%m%d-%H%M%S)
+1537 │               mkdir -p /backup/mysql
+1538 │               mysqldump -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --databases "$MYSQL_DATABASE" | gzip > /backup/mysql/erp_db-$TS.sql.gz
+1539 │               find /backup/mysql -name '*.sql.gz' -mtime +7 -delete
+1540 │               ls -la /backup/mysql | tail -3
+1541 └             command:
+....   
+────────────────────────────────────────
+KSV-0020 (LOW): Container 'mongodb' of StatefulSet 'mongodb' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ d2house.yaml:1236-1296
+────────────────────────────────────────
+1236 ┌       - args:
+1237 │         - --wiredTigerCacheSizeGB
+1238 │         - "0.25"
+1239 │         - --auth
+1240 │         env:
+1241 │         - name: MONGO_INITDB_ROOT_USERNAME
+1242 │           valueFrom:
+1243 │             secretKeyRef:
+1244 └               key: username
+....   
+────────────────────────────────────────
+KSV-0020 (LOW): Container 'mongodump' of CronJob 'mongodb-backup' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ d2house.yaml:1445-1488
+────────────────────────────────────────
+1445 ┌           - args:
+1446 │             - |
+1447 │               set -e
+1448 │               TS=$(date +%Y%m%d-%H%M%S)
+1449 │               mkdir -p /backup/mongodb
+1450 │               mongodump --host mongodb-0.mongodb --username "$MONGO_USERNAME" --password "$MONGO_PASSWORD" --authenticationDatabase admin --db "$MONGO_DATABASE" --archive=/backup/mongodb/erp-$TS.archive.gz --gzip
+1451 │               find /backup/mongodb -name '*.archive.gz' -mtime +7 -delete
+1452 │               ls -la /backup/mongodb | tail -3
+1453 └             command:
+....   
+────────────────────────────────────────
+KSV-0020 (LOW): Container 'mysql' of StatefulSet 'mysql' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ d2house.yaml:1334-1403
+────────────────────────────────────────
+1334 ┌       - args:
+1335 │         - --innodb-buffer-pool-size=128M
+1336 │         - --performance-schema=OFF
+1337 │         - --max-connections=100
+1338 │         - --require-secure-transport=OFF
+1339 │         env:
+1340 │         - name: MYSQL_ROOT_PASSWORD
+1341 │           valueFrom:
+1342 └             secretKeyRef:
+....   
+────────────────────────────────────────
+KSV-0020 (LOW): Container 'mysqldump' of CronJob 'mysql-backup' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ d2house.yaml:1533-1571
+────────────────────────────────────────
+1533 ┌           - args:
+1534 │             - |
+1535 │               set -e
+1536 │               TS=$(date +%Y%m%d-%H%M%S)
+1537 │               mkdir -p /backup/mysql
+1538 │               mysqldump -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --databases "$MYSQL_DATABASE" | gzip > /backup/mysql/erp_db-$TS.sql.gz
+1539 │               find /backup/mysql -name '*.sql.gz' -mtime +7 -delete
+1540 │               ls -la /backup/mysql | tail -3
+1541 └             command:
+....   
+────────────────────────────────────────
+KSV-0021 (LOW): Container 'mongodb' of StatefulSet 'mongodb' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ d2house.yaml:1236-1296
+────────────────────────────────────────
+1236 ┌       - args:
+1237 │         - --wiredTigerCacheSizeGB
+1238 │         - "0.25"
+1239 │         - --auth
+1240 │         env:
+1241 │         - name: MONGO_INITDB_ROOT_USERNAME
+1242 │           valueFrom:
+1243 │             secretKeyRef:
+1244 └               key: username
+....   
+────────────────────────────────────────
+KSV-0021 (LOW): Container 'mongodump' of CronJob 'mongodb-backup' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ d2house.yaml:1445-1488
+────────────────────────────────────────
+1445 ┌           - args:
+1446 │             - |
+1447 │               set -e
+1448 │               TS=$(date +%Y%m%d-%H%M%S)
+1449 │               mkdir -p /backup/mongodb
+1450 │               mongodump --host mongodb-0.mongodb --username "$MONGO_USERNAME" --password "$MONGO_PASSWORD" --authenticationDatabase admin --db "$MONGO_DATABASE" --archive=/backup/mongodb/erp-$TS.archive.gz --gzip
+1451 │               find /backup/mongodb -name '*.archive.gz' -mtime +7 -delete
+1452 │               ls -la /backup/mongodb | tail -3
+1453 └             command:
+....   
+────────────────────────────────────────
+KSV-0021 (LOW): Container 'mysql' of StatefulSet 'mysql' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ d2house.yaml:1334-1403
+────────────────────────────────────────
+1334 ┌       - args:
+1335 │         - --innodb-buffer-pool-size=128M
+1336 │         - --performance-schema=OFF
+1337 │         - --max-connections=100
+1338 │         - --require-secure-transport=OFF
+1339 │         env:
+1340 │         - name: MYSQL_ROOT_PASSWORD
+1341 │           valueFrom:
+1342 └             secretKeyRef:
+....   
+────────────────────────────────────────
+KSV-0021 (LOW): Container 'mysqldump' of CronJob 'mysql-backup' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ d2house.yaml:1533-1571
+────────────────────────────────────────
+1533 ┌           - args:
+1534 │             - |
+1535 │               set -e
+1536 │               TS=$(date +%Y%m%d-%H%M%S)
+1537 │               mkdir -p /backup/mysql
+1538 │               mysqldump -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --databases "$MYSQL_DATABASE" | gzip > /backup/mysql/erp_db-$TS.sql.gz
+1539 │               find /backup/mysql -name '*.sql.gz' -mtime +7 -delete
+1540 │               ls -la /backup/mysql | tail -3
+1541 └             command:
+....   
+────────────────────────────────────────
+KSV-0023 (MEDIUM): CronJob 'mongodb-backup' should not set 'spec.template.volumes.hostPath'
+════════════════════════════════════════
+According to pod security standard 'HostPath Volumes', HostPath volumes must be forbidden.
+See https://avd.aquasec.com/misconfig/ksv-0023
+────────────────────────────────────────
+ d2house.yaml:1431-1509
+────────────────────────────────────────
+1431 ┌ spec:
+1432 │   concurrencyPolicy: Forbid
+1433 │   failedJobsHistoryLimit: 3
+1434 │   jobTemplate:
+1435 │     spec:
+1436 │       activeDeadlineSeconds: 600
+1437 │       backoffLimit: 1
+1438 │       template:
+1439 └         metadata:
+....   
+────────────────────────────────────────
+KSV-0023 (MEDIUM): CronJob 'mysql-backup' should not set 'spec.template.volumes.hostPath'
+════════════════════════════════════════
+According to pod security standard 'HostPath Volumes', HostPath volumes must be forbidden.
+See https://avd.aquasec.com/misconfig/ksv-0023
+────────────────────────────────────────
+ d2house.yaml:1519-1592
+────────────────────────────────────────
+1519 ┌ spec:
+1520 │   concurrencyPolicy: Forbid
+1521 │   failedJobsHistoryLimit: 3
+1522 │   jobTemplate:
+1523 │     spec:
+1524 │       activeDeadlineSeconds: 600
+1525 │       backoffLimit: 1
+1526 │       template:
+1527 └         metadata:
+....   
+────────────────────────────────────────
+KSV-01010 (MEDIUM): ConfigMap 'dashboard-html' in 'd2house' namespace stores sensitive contents in key(s) or value(s) '{"                        <div v-for=\"step in approval.steps\" ", "                        <span v-for=\"step in item.steps\" ", "                        <tr v-for=\"emp in employees\" ", "                    <div v-for=\"(step, idx) in newApproval.steps\" ", "                <div v-for=\"(log, idx) in wsLogs\" ", "            <div v-for=\"(notif, idx) in notifications\" ", "            <div v-for=\"approval in approvals\" ", "            <div v-for=\"item in pendingList\" "}'
+════════════════════════════════════════
+Storing sensitive content such as usernames and email addresses in configMaps is unsafe
+See https://avd.aquasec.com/misconfig/ksv-01010
+────────────────────────────────────────
+KSV-0125 (MEDIUM): Container approval-processing-service in deployment approval-processing-service (namespace: d2house) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ d2house.yaml:627-685
+────────────────────────────────────────
+ 627 ┌       - env:
+ 628 │         - name: JAVA_TOOL_OPTIONS
+ 629 │           value: -XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+ 630 │         - name: GRPC_SERVER_PORT
+ 631 │           value: "9083"
+ 632 │         - name: GRPC_APPROVAL_REQUEST_HOST
+ 633 │           value: approval-request-service
+ 634 │         - name: GRPC_APPROVAL_REQUEST_PORT
+ 635 └           value: "9082"
+ ...   
+────────────────────────────────────────
+KSV-0125 (MEDIUM): Container approval-request-service in deployment approval-request-service (namespace: d2house) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ d2house.yaml:740-817
+────────────────────────────────────────
+ 740 ┌       - env:
+ 741 │         - name: JAVA_TOOL_OPTIONS
+ 742 │           value: -XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+ 743 │         - name: MONGO_USERNAME
+ 744 │           valueFrom:
+ 745 │             secretKeyRef:
+ 746 │               key: username
+ 747 │               name: mongodb-secret
+ 748 └         - name: MONGO_PASSWORD
+ ...   
+────────────────────────────────────────
+KSV-0125 (MEDIUM): Container employee-service in deployment employee-service (namespace: d2house) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ d2house.yaml:955-1022
+────────────────────────────────────────
+ 955 ┌       - env:
+ 956 │         - name: JAVA_TOOL_OPTIONS
+ 957 │           value: -XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+ 958 │         - name: MYSQL_HOST
+ 959 │           value: mysql
+ 960 │         - name: MYSQL_DATABASE
+ 961 │           valueFrom:
+ 962 │             secretKeyRef:
+ 963 └               key: database
+ ...   
+────────────────────────────────────────
+KSV-0125 (MEDIUM): Container nginx in deployment dashboard (namespace: d2house) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ d2house.yaml:867-903
+────────────────────────────────────────
+ 867 ┌       - image: nginxinc/nginx-unprivileged:1.27-alpine
+ 868 │         livenessProbe:
+ 869 │           httpGet:
+ 870 │             path: /
+ 871 │             port: http
+ 872 │           periodSeconds: 10
+ 873 │         name: nginx
+ 874 │         ports:
+ 875 └         - containerPort: 8080
+ ...   
+────────────────────────────────────────
+KSV-0125 (MEDIUM): Container notification-service in deployment notification-service (namespace: d2house) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ d2house.yaml:1077-1125
+────────────────────────────────────────
+1077 ┌       - env:
+1078 │         - name: JAVA_TOOL_OPTIONS
+1079 │           value: -XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+1080 │         - name: LOGGING_LEVEL_COM_ERP_NOTIFICATION
+1082 │         - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SOCKET
+1084 │         image: namung/notification-service@sha256:e597109ef3e13ee11fbec23317336c0d2d19ca0af77c75215ccfc4dbb74721d6
+1085 └         imagePullPolicy: IfNotPresent
+....   
+────────────────────────────────────────

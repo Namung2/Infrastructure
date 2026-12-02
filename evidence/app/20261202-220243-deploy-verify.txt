@@ -1,0 +1,85 @@
+# D2house deploy verification 20261202-220243 (IPs masked)
+
+## kubectl -n d2house get pods -o wide
+NAME                                           READY   STATUS    RESTARTS   AGE     IP          NODE                       NOMINATED NODE   READINESS GATES
+approval-processing-service-594c76d6d4-4hx97   1/1     Running   0          3m48s   10.42.x.x   d2house-agent-4-32224332   <none>           <none>
+approval-processing-service-594c76d6d4-wtg6z   1/1     Running   0          3m48s   10.42.x.x   d2house-agent-3-32224332   <none>           <none>
+approval-request-service-598b86b44-7hwkh       1/1     Running   0          3m48s   10.42.x.x   d2house-agent-1-32224332   <none>           <none>
+approval-request-service-598b86b44-jbdct       1/1     Running   0          3m48s   10.42.x.x   d2house-agent-2-32224332   <none>           <none>
+dashboard-8666d4464c-58xsx                     1/1     Running   0          3m48s   10.42.x.x   d2house-agent-3-32224332   <none>           <none>
+dashboard-8666d4464c-f845l                     1/1     Running   0          3m48s   10.42.x.x   d2house-agent-4-32224332   <none>           <none>
+employee-service-787864885c-cdnr7              1/1     Running   0          3m47s   10.42.x.x   d2house-agent-1-32224332   <none>           <none>
+employee-service-787864885c-fshvm              1/1     Running   0          3m47s   10.42.x.x   d2house-agent-4-32224332   <none>           <none>
+mongodb-0                                      1/1     Running   0          3m47s   10.42.x.x   d2house-agent-1-32224332   <none>           <none>
+mysql-0                                        1/1     Running   0          3m47s   10.42.x.x   d2house-agent-3-32224332   <none>           <none>
+notification-service-7568474bcf-l6hgx          1/1     Running   0          3m47s   10.42.x.x   d2house-agent-2-32224332   <none>           <none>
+notification-service-7568474bcf-rrkhb          1/1     Running   0          3m47s   10.42.x.x   d2house-agent-3-32224332   <none>           <none>
+redis-7b846698d4-p7lz8                         1/1     Running   0          3m47s   10.42.x.x   d2house-agent-4-32224332   <none>           <none>
+
+## get deploy,sts,svc,ingress,pdb,cronjob,networkpolicy
+NAME                                          READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/approval-processing-service   2/2     2            2           3m48s
+deployment.apps/approval-request-service      2/2     2            2           3m48s
+deployment.apps/dashboard                     2/2     2            2           3m48s
+deployment.apps/employee-service              2/2     2            2           3m47s
+deployment.apps/notification-service          2/2     2            2           3m47s
+deployment.apps/redis                         1/1     1            1           3m47s
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   1/1     3m47s
+statefulset.apps/mysql     1/1     3m47s
+
+NAME                                  TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/approval-processing-service   ClusterIP   10.43.211.131   <none>        8083/TCP,9083/TCP   3m50s
+service/approval-request-service      ClusterIP   10.43.84.248    <none>        8082/TCP,9082/TCP   3m50s
+service/dashboard                     ClusterIP   10.43.68.39     <none>        80/TCP              3m50s
+service/employee-service              ClusterIP   10.43.97.150    <none>        8081/TCP            3m50s
+service/mongodb                       ClusterIP   None            <none>        27017/TCP           3m50s
+service/mysql                         ClusterIP   None            <none>        3306/TCP            3m50s
+service/notification-service          ClusterIP   10.43.62.226    <none>        8084/TCP            3m49s
+service/redis                         ClusterIP   10.43.10.14     <none>        6379/TCP            3m49s
+
+NAME                                       CLASS     HOSTS   ADDRESS                                                       PORTS   AGE
+ingress.networking.k8s.io/d2house-api      traefik   *       10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx   80      3m47s
+ingress.networking.k8s.io/d2house-health   traefik   *       10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx   80      3m47s
+ingress.networking.k8s.io/d2house-web      traefik   *       10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx,10.0.xx.xx   80      3m47s
+
+NAME                                                     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/approval-processing-service   1               N/A               1                     3m48s
+poddisruptionbudget.policy/approval-request-service      1               N/A               1                     3m48s
+poddisruptionbudget.policy/employee-service              1               N/A               1                     3m48s
+poddisruptionbudget.policy/notification-service          1               N/A               1                     3m48s
+
+NAME                           SCHEDULE       TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/mongodb-backup   */15 * * * *   <none>     False     1        2m44s           3m48s
+cronjob.batch/mysql-backup     */15 * * * *   <none>     False     1        2m44s           3m48s
+
+NAME                                                            POD-SELECTOR                      AGE
+networkpolicy.networking.k8s.io/allow-dns-egress                <none>                            3m47s
+networkpolicy.networking.k8s.io/allow-ingress-from-monitoring   <none>                            3m47s
+networkpolicy.networking.k8s.io/allow-ingress-from-traefik      tier in (app,web)                 3m47s
+networkpolicy.networking.k8s.io/approval-processing-service     app=approval-processing-service   3m47s
+networkpolicy.networking.k8s.io/approval-request-service        app=approval-request-service      3m47s
+networkpolicy.networking.k8s.io/dashboard                       app=dashboard                     3m47s
+networkpolicy.networking.k8s.io/db-backup                       app=db-backup                     3m46s
+networkpolicy.networking.k8s.io/default-deny-all                <none>                            3m46s
+networkpolicy.networking.k8s.io/employee-service                app=employee-service              3m46s
+networkpolicy.networking.k8s.io/mongodb                         app=mongodb                       3m46s
+networkpolicy.networking.k8s.io/mysql                           app=mysql                         3m46s
+networkpolicy.networking.k8s.io/notification-service            app=notification-service          3m46s
+networkpolicy.networking.k8s.io/redis                           app=redis                         3m46s
+
+## smoke test via Traefik ingress (single entry point :80)
+GET /api/health/employee             -> {"groups":["liveness","readiness"],"status":"UP"}
+GET /api/health/approval-request     -> {"status":"UP","groups":["liveness","readiness"]}
+GET /api/health/approval-processing  -> {"status":"UP","groups":["liveness","readiness"]}
+GET /api/health/notification         -> {"status":"UP","groups":["liveness","readiness"]}
+GET / (dashboard) -> 200 35591 bytes
+GET /api/employees -> [{"id":1,"name":"Test User A","department":"IT","position":"CTO","createdAt":"2026-12-02T04:00:16"},{"id":2,"name":"Test ...
+GET /api/approvals/1 -> {"requestId":1,"requesterId":1,"title":"smoke test","content":"k8s deploy check","steps":[{"step":1,"approverId":2,"status":"approved","updatedAt":"2026-12-02T13:01:47.402"}],"finalStatus":"approved","createdAt":"2026-12-02T13:01:32.018","updatedAt":"2026-12-02T13:01:47.581"}
+WebSocket upgrade /api/ws/notifications -> HTTP 101
+
+## NetworkPolicy check from employee-service pod
+egress to internet (example.com): blocked (expected)
+nodeport 30081 (removed): 000
+connection refused (expected)

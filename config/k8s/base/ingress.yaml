@@ -1,0 +1,120 @@
+# 단일 진입점: Traefik(k3s 내장). 모든 외부 요청은 80 포트로만 들어오고 경로로 서비스를 나눈다.
+#   /                      → dashboard
+#   /api/employees/**      → employee-cache(nginx proxy_cache) → employee-service  (/api 접두사 제거)
+#   /api/approvals/**      → approval-request-service
+#   /api/processing/**     → approval-processing-service
+#   /api/notifications/**  → notification-service
+#   /api/ws/**             → notification-service (WebSocket)
+#   /api/health/<svc>      → 각 서비스 /actuator/health 로 재작성
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-api
+  namespace: d2house
+spec:
+  stripPrefix:
+    prefixes: ["/api"]
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: health-rewrite
+  namespace: d2house
+spec:
+  replacePathRegex:
+    regex: "^/api/health/[a-z-]+$"
+    replacement: "/actuator/health"
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: security-headers
+  namespace: d2house
+spec:
+  headers:
+    frameDeny: true
+    contentTypeNosniff: true
+    browserXssFilter: true
+    referrerPolicy: "no-referrer"
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ratelimit
+  namespace: d2house
+spec:
+  rateLimit:
+    average: 200
+    burst: 400
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: d2house-api
+  namespace: d2house
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: d2house-strip-api@kubernetescrd,d2house-security-headers@kubernetescrd,d2house-ratelimit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /api/employees
+            pathType: Prefix
+            backend: { service: { name: employee-cache, port: { name: http } } }  # GET 응답 캐시 계층 경유
+          - path: /api/approvals
+            pathType: Prefix
+            backend: { service: { name: approval-request-service, port: { name: http } } }
+          - path: /api/processing
+            pathType: Prefix
+            backend: { service: { name: approval-processing-service, port: { name: http } } }
+          - path: /api/notifications
+            pathType: Prefix
+            backend: { service: { name: notification-service, port: { name: http } } }
+          - path: /api/ws
+            pathType: Prefix
+            backend: { service: { name: notification-service, port: { name: http } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: d2house-health
+  namespace: d2house
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: d2house-health-rewrite@kubernetescrd,d2house-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /api/health/employee
+            pathType: Exact
+            backend: { service: { name: employee-service, port: { name: http } } }
+          - path: /api/health/approval-request
+            pathType: Exact
+            backend: { service: { name: approval-request-service, port: { name: http } } }
+          - path: /api/health/approval-processing
+            pathType: Exact
+            backend: { service: { name: approval-processing-service, port: { name: http } } }
+          - path: /api/health/notification
+            pathType: Exact
+            backend: { service: { name: notification-service, port: { name: http } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: d2house-web
+  namespace: d2house
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: d2house-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: dashboard, port: { name: http } } }

@@ -1,0 +1,139 @@
+# HTTP 응답 캐시 계층 (5주차 Nginx 리버스 프록시 캐시). employee-service 의 GET 응답을 30초 캐시한다.
+# 쓰기(POST/PUT/DELETE)는 캐시하지 않고 그대로 전달. 히트 여부는 응답 헤더 X-Cache-Status(HIT/MISS/EXPIRED/BYPASS).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: employee-cache-conf
+  namespace: d2house
+data:
+  default.conf: |
+    proxy_cache_path /var/cache/nginx/employees levels=1:2 keys_zone=employees:10m max_size=100m inactive=5m use_temp_path=off;
+    upstream employee-backend {
+      server employee-service:8081;
+      keepalive 32;
+    }
+    log_format cache '$remote_addr "$request" $status $upstream_cache_status $request_time';
+    server {
+      listen 8080;
+      server_name _;
+      access_log /dev/stdout cache;
+      location /actuator/ {
+        proxy_pass http://employee-backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;   # 기본값은 upstream 이름이 Host 로 가서 Tomcat 이 400 을 돌려준다
+      }
+      location / {
+        proxy_pass http://employee-backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_cache employees;
+        proxy_cache_methods GET HEAD;
+        proxy_cache_key "$request_method$uri$is_args$args";
+        proxy_cache_valid 200 30s;
+        proxy_cache_lock on;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503;
+        proxy_ignore_headers Cache-Control Expires Set-Cookie;
+        add_header X-Cache-Status $upstream_cache_status always;
+      }
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee-cache
+  namespace: d2house
+  labels:
+    app: employee-cache
+spec:
+  ports:
+    - port: 8080
+      targetPort: http
+      name: http
+  selector:
+    app: employee-cache
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: employee-cache
+  namespace: d2house
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: employee-cache
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-cache
+  namespace: d2house
+  labels:
+    app: employee-cache
+    app.kubernetes.io/part-of: d2house
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: employee-cache
+  template:
+    metadata:
+      labels:
+        app: employee-cache
+        tier: cache
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: employee-cache
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 300m, memory: 160Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 10
+      volumes:
+        - name: conf
+          configMap:
+            name: employee-cache-conf
+        - name: cache
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: tmp
+          emptyDir: {}
