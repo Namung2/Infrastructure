@@ -1,0 +1,62 @@
+#cloud-config
+# D2house k3s server (control plane). 비밀번호 로그인 금지, 공개키 전용.
+hostname: ${hostname}
+manage_etc_hosts: true
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: ubuntu
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+package_update: true
+packages:
+  - curl
+  - jq
+write_files:
+  - path: /etc/rancher/k3s/audit-policy.yaml
+    permissions: "0644"
+    content: |
+      apiVersion: audit.k8s.io/v1
+      kind: Policy
+      rules:
+        - level: None
+          users: ["system:kube-proxy", "system:apiserver", "system:kube-scheduler", "system:kube-controller-manager"]
+        - level: None
+          nonResourceURLs: ["/healthz*", "/readyz*", "/livez*", "/version", "/ping", "/metrics"]
+        - level: Metadata
+  - path: /etc/rancher/k3s/config.yaml
+    permissions: "0600"
+    content: |
+      token: ${k3s_token}
+      write-kubeconfig-mode: "0640"
+      secrets-encryption: true
+      node-label:
+        - d2house.io/role=control-plane
+        - d2house.io/cluster=${cluster_name}
+      node-taint:
+        - node-role.kubernetes.io/control-plane=true:NoSchedule
+      kube-apiserver-arg:
+        - audit-policy-file=/etc/rancher/k3s/audit-policy.yaml
+        - audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log
+        - audit-log-maxage=365
+        - audit-log-maxbackup=20
+        - audit-log-maxsize=100
+  - path: /usr/local/bin/install-k3s-server.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      export INSTALL_K3S_CHANNEL="${k3s_channel}"
+      export INSTALL_K3S_VERSION="${k3s_version}"
+      for i in $(seq 1 10); do
+        curl -sfL https://get.k3s.io -o /tmp/k3s-install.sh && break
+        sleep 10
+      done
+      sh /tmp/k3s-install.sh server
+      k3s --version > /etc/d2house-k3s-version
+runcmd:
+  - [/usr/local/bin/install-k3s-server.sh]
+final_message: "d2house k3s server ready after $UPTIME seconds"
