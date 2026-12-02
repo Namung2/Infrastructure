@@ -1,0 +1,19 @@
+# terraform.tfvars.example — 실제 값은 terraform.tfvars(.gitignore 대상)에 채운다.
+# cp terraform.tfvars.example terraform.tfvars
+
+# Solid Cloud(CloudStack) 자격증명. 콘솔 [계정] > API Key 에서 발급.
+api_url    = "https://dku.kloud.zone/client/api"
+api_key    = "YOUR_API_KEY"
+secret_key = "YOUR_SECRET_KEY"
+
+# 콘솔 Network > Guest Networks > Shared Network 상세 화면의 ID(UUID)
+shared_network_id = "00000000-0000-0000-0000-000000000000"
+
+# VM 이름 접미사(학번). 정책(Conftest)이 모든 VM name에 이 접미사를 요구한다.
+name_suffix = "32224332"
+
+# SSH 공개키 (비밀번호 로그인은 비활성화된다). 예: cat ~/.ssh/id_ed25519.pub
+ssh_public_key = "ssh-ed25519 AAAA...example user@host"
+
+# 클러스터 규모 (학생 쿼터 6 vCPU / 12GB 기준: 서버 Medium 1 + 에이전트 Small 4)
+agent_count = 4

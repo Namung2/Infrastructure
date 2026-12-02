@@ -1,0 +1,3 @@
+[submodule "app/erp"]
+	path = app/erp
+	url = https://github.com/Namung2/ERP-projects
