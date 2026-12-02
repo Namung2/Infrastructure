@@ -1,0 +1,85 @@
+name: infra-checks
+# push/PR 마다 fmt · validate · tflint · trivy · conftest · gitleaks 를 자동 실행한다.
+# plan/apply 는 VPN 이 필요하므로 CI 에서 하지 않고 로컬에서 사람이 확인 후 실행한다.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-static:
+    name: terraform fmt / validate / tflint / trivy / conftest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init (no backend) & validate
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate -no-color
+
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.66.0
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive --format compact
+
+      - name: trivy config
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: terraform
+          exit-code: "1"
+          tf-vars: terraform/terraform.tfvars.example
+
+      - name: conftest (policy unit tests, fixtures, cloud-init templates)
+        uses: docker://openpolicyagent/conftest:v0.71.1
+        with:
+          entrypoint: /bin/sh
+          args: >-
+            -c "cd terraform &&
+            conftest verify -p policy/plan &&
+            conftest verify -p policy/cloudinit &&
+            conftest test -p policy/plan policy/testdata/plan-good.json &&
+            conftest test --parser yaml -p policy/cloudinit templates/cloud-init-server.tftpl templates/cloud-init-agent.tftpl &&
+            ! conftest test -p policy/plan policy/testdata/plan-bad.json"
+
+  k8s-static:
+    name: trivy config (k8s manifests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: trivy config config/
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: config
+          exit-code: "0"   # 5단계에서 매니페스트 정리 후 "1" 로 올린다
+          severity: HIGH,CRITICAL
+
+  secrets:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

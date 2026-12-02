@@ -1,0 +1,20 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {"address": "module.k3s_server.cloudstack_instance.server", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "d2house-server-1-32224332", "expunge": true, "root_disk_size": 20}}},
+    {"address": "module.k3s_agent.cloudstack_instance.agent[0]", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "d2house-agent-1-32224332", "expunge": true, "root_disk_size": 20}}},
+    {"address": "module.k3s_agent.cloudstack_instance.agent[1]", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "d2house-agent-2-32224332", "expunge": true, "root_disk_size": 20}}},
+    {"address": "module.k3s_agent.cloudstack_instance.agent[2]", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "d2house-agent-3-32224332", "expunge": true, "root_disk_size": 20}}},
+    {"address": "module.k3s_agent.cloudstack_instance.agent[3]", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "d2house-agent-4-32224332", "expunge": true, "root_disk_size": 20}}}
+  ],
+  "configuration": {"root_module": {
+    "resources": [
+      {"address": "data.cloudstack_service_offering.small", "mode": "data", "type": "cloudstack_service_offering", "expressions": {"filter": [{"name": {"constant_value": "name"}, "value": {"constant_value": "Small"}}]}},
+      {"address": "data.cloudstack_service_offering.medium", "mode": "data", "type": "cloudstack_service_offering", "expressions": {"filter": [{"name": {"constant_value": "name"}, "value": {"constant_value": "Medium"}}]}}
+    ],
+    "module_calls": {
+      "k3s_server": {"expressions": {"offering_id": {"references": ["data.cloudstack_service_offering.medium.id", "data.cloudstack_service_offering.medium"]}}},
+      "k3s_agent": {"expressions": {"offering_id": {"references": ["data.cloudstack_service_offering.small.id", "data.cloudstack_service_offering.small"]}}}
+    }
+  }}
+}

@@ -1,0 +1,7 @@
+# gitleaks 설정. 기본 규칙을 확장하고, 커밋되지 않는 provider 캐시(.terraform/)의 예시 키만 제외한다.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Terraform provider cache (gitignored) — provider README 의 예시 API 키"
+paths = ['''terraform/\.terraform/.*''']

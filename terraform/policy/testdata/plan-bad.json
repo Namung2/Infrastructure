@@ -1,0 +1,19 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {"address": "cloudstack_instance.web", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "web-test", "expunge": true}}},
+    {"address": "cloudstack_instance.a1", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "a-1-32224332"}}},
+    {"address": "cloudstack_instance.a2", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "a-2-32224332"}}},
+    {"address": "cloudstack_instance.a3", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "a-3-32224332"}}},
+    {"address": "cloudstack_instance.a4", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "a-4-32224332"}}},
+    {"address": "cloudstack_instance.a5", "type": "cloudstack_instance", "change": {"actions": ["create"], "after": {"name": "a-5-32224332"}}}
+  ],
+  "configuration": {"root_module": {
+    "resources": [
+      {"address": "data.cloudstack_service_offering.large", "mode": "data", "type": "cloudstack_service_offering", "expressions": {"filter": [{"name": {"constant_value": "name"}, "value": {"constant_value": "Large"}}]}}
+    ],
+    "module_calls": {
+      "k3s_server": {"expressions": {"offering_id": {"constant_value": "deadbeef-offering-id"}}}
+    }
+  }}
+}
