@@ -1,0 +1,9 @@
+[1] employees before: 12
+[2] backup:
+mysql-backup: 8s
+[3] marker inserted after backup. employees now: 13
+[4] simulate data loss → restore latest backup:
+restore mysql: 8s (Job 생성→완료)
+restoring /backup/mysql/erp_db-20261202-140121.sql.gz
+[5] employees after restore: 12  (marker should be gone)
+RTO(restore job) = 9s ; data written after last backup is lost → RPO bound = backup interval (15 min)

@@ -36,7 +36,10 @@ metadata:
     app: approval-processing-service
     app.kubernetes.io/part-of: d2house
 spec:
-  replicas: 2
+  # 결재 대기 큐가 프로세스 메모리(InMemoryQueueService)에 있어 복제본 간 공유되지 않는다.
+  # 2개로 늘리면 생성(gRPC)과 승인(HTTP)이 다른 복제본으로 가 'Approval not found' 가 난다(k6 혼합 부하에서 8.3% 실패로 확인).
+  # 코드 변경 없이는 1개가 정답이며, 근본 해결은 큐를 Redis 로 외부화하는 것(리포트 개선 과제).
+  replicas: 1
   revisionHistoryLimit: 3
   strategy:
     rollingUpdate:

@@ -1,0 +1,2 @@
+restore mongodb: 6s (Job 생성→완료)
+2026-12-02T14:06:43.516+0000	2167 document(s) restored successfully. 0 document(s) failed to restore.
