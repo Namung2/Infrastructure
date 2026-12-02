@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div id="app" class="container mx-auto p-4">
+        <!-- 메인 네비게이션 -->
+        <div class="bg-white shadow rounded-lg p-6 mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">🖥️ ERP 시스템 대시보드</h1>
+            <div class="flex gap-4 mb-4">
+                <button @click="currentPage = 'employees'" 
+                        :class="currentPage === 'employees' ? 'bg-blue-600' : 'bg-gray-600'"
+                        class="text-white px-4 py-2 rounded hover:opacity-90">직원 관리</button>
+                <button @click="currentPage = 'request'" 
+                        :class="currentPage === 'request' ? 'bg-blue-600' : 'bg-gray-600'"
+                        class="text-white px-4 py-2 rounded hover:opacity-90">결재 요청</button>
+                <button @click="currentPage = 'pending'" 
+                        :class="currentPage === 'pending' ? 'bg-blue-600' : 'bg-gray-600'"
+                        class="text-white px-4 py-2 rounded hover:opacity-90">내 대기 목록</button>
+                <button @click="currentPage = 'dashboard'" 
+                        :class="currentPage === 'dashboard' ? 'bg-blue-600' : 'bg-gray-600'"
+                        class="text-white px-4 py-2 rounded hover:opacity-90">전체 현황</button>
+            </div>
+            
+            <!-- WebSocket 상태 및 연결 -->
+            <div class="p-4 bg-yellow-50 rounded border border-yellow-200">
+                <h3 class="font-bold mb-2">📡 실시간 알림 설정</h3>
+                <div class="flex items-center gap-4">
+                    <div :class="wsConnected ? 'bg-green-500' : 'bg-red-500'" 
+                         class="w-3 h-3 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-semibold">{{ wsConnected ? 'WebSocket 연결됨' : 'WebSocket 끊김' }}</span>
+                    <input v-model.number="currentEmployeeId" type="number" placeholder="Employee ID" 
+                           class="px-3 py-2 border rounded w-32">
+                    <button @click="connectWebSocket" 
+                            class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                        연결
+                    </button>
+                    <button @click="disconnectWebSocket" 
+                            class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+                        연결 해제
+                    </button>
+                </div>
+                <p class="text-xs text-gray-600 mt-2">
+                    💡 결재 요청자 ID로 WebSocket 연결 시, 결재 완료/반려 알림을 실시간으로 받을 수 있습니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- 실시간 알림 표시 영역 -->
+        <div v-if="notifications.length > 0" class="mb-4 space-y-2">
+            <div v-for="(notif, idx) in notifications" :key="idx" 
+                 class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded shadow-lg animate-pulse">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <p class="font-bold text-lg">
+                            {{ notif.type === 'approval' ? '✅' : notif.type === 'rejection' ? '❌' : '📢' }}
+                            {{ notif.title }}
+                        </p>
+                        <p class="text-gray-700 mt-1">{{ notif.message }}</p>
+                        <div class="flex gap-4 mt-2 text-sm text-gray-600">
+                            <span>요청 ID: <strong>{{ notif.requestId }}</strong></span>
+                            <span>{{ notif.timestamp }}</span>
+                        </div>
+                    </div>
+                    <button @click="removeNotification(idx)" 
+                            class="text-gray-500 hover:text-gray-700 text-xl font-bold ml-4">
+                        ✕
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 직원 관리 페이지 -->
+        <div v-if="currentPage === 'employees'" class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-2xl font-bold mb-4">👥 직원 관리</h2>
+            
+            <!-- 직원 추가 폼 -->
+            <div class="mb-6 p-4 bg-gray-50 rounded border">
+                <h3 class="font-bold mb-3">새 직원 추가</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <input v-model="newEmployee.name" placeholder="이름" 
+                           class="border px-3 py-2 rounded">
+                    <input v-model="newEmployee.department" placeholder="부서 (예: HR)" 
+                           class="border px-3 py-2 rounded">
+                    <input v-model="newEmployee.position" placeholder="직급 (예: Manager)" 
+                           class="border px-3 py-2 rounded">
+                </div>
+                <button @click="createEmployee" 
+                        class="mt-3 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                    직원 추가
+                </button>
+            </div>
+
+            <!-- 직원 목록 -->
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">직원 목록 (총 {{ employees.length }}명)</h3>
+                <button @click="loadEmployees" 
+                        class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">
+                    🔄 새로고침
+                </button>
+            </div>
+
+            <div v-if="employees.length === 0" class="text-center py-8 text-gray-500">
+                등록된 직원이 없습니다. 직원을 추가하거나 서버 연결을 확인하세요.
+            </div>
+
+            <div v-else class="overflow-x-auto">
+                <table class="w-full border-collapse">
+                    <thead class="bg-gray-200">
+                        <tr>
+                            <th class="p-3 text-left border">ID</th>
+                            <th class="p-3 text-left border">이름</th>
+                            <th class="p-3 text-left border">부서</th>
+                            <th class="p-3 text-left border">직급</th>
+                            <th class="p-3 text-left border">생성일</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="emp in employees" :key="emp.id" 
+                            class="border-b hover:bg-gray-50">
+                            <td class="p-3 border">{{ emp.id }}</td>
+                            <td class="p-3 border font-semibold">{{ emp.name }}</td>
+                            <td class="p-3 border">{{ emp.department }}</td>
+                            <td class="p-3 border">{{ emp.position }}</td>
+                            <td class="p-3 border text-sm text-gray-600">
+                                {{ formatDate(emp.createdAt) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 결재 요청 페이지 -->
+        <div v-if="currentPage === 'request'" class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-2xl font-bold mb-4">📝 결재 요청 생성</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-bold mb-2">요청자 ID <span class="text-red-500">*</span></label>
+                    <input v-model.number="newApproval.requesterId" type="number" 
+                           class="border px-3 py-2 rounded w-full"
+                           placeholder="직원 ID를 입력하세요">
+                    <p class="text-sm text-gray-500 mt-1">
+                        💡 이 직원 ID로 WebSocket 연결 시 최종 승인/반려 알림을 받습니다
+                    </p>
+                </div>
+                <div>
+                    <label class="block font-bold mb-2">제목 <span class="text-red-500">*</span></label>
+                    <input v-model="newApproval.title" 
+                           class="border px-3 py-2 rounded w-full"
+                           placeholder="결재 요청 제목">
+                </div>
+                <div>
+                    <label class="block font-bold mb-2">내용 <span class="text-red-500">*</span></label>
+                    <textarea v-model="newApproval.content" 
+                              class="border px-3 py-2 rounded w-full" 
+                              rows="4"
+                              placeholder="결재 요청 내용을 작성하세요"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold mb-2">결재 단계 <span class="text-red-500">*</span></label>
+                    <div v-for="(step, idx) in newApproval.steps" :key="idx" 
+                         class="flex gap-2 mb-3 items-center">
+                        <span class="px-4 py-2 bg-blue-100 rounded font-semibold min-w-[80px] text-center">
+                            {{ idx + 1 }}단계
+                        </span>
+                        <input v-model.number="step.approverId" type="number" 
+                               placeholder="결재자 직원 ID" 
+                               class="border px-3 py-2 rounded flex-1">
+                        <button @click="removeStep(idx)" 
+                                class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                                :disabled="newApproval.steps.length === 1">
+                            삭제
+                        </button>
+                    </div>
+                    <button @click="addStep" 
+                            class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                        ➕ 결재 단계 추가
+                    </button>
+                </div>
+                <div class="pt-4 border-t">
+                    <button @click="createApproval" 
+                            class="bg-blue-600 text-white px-8 py-3 rounded text-lg font-bold hover:bg-blue-700 w-full">
+                        결재 요청 제출
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 내 대기 목록 -->
+        <div v-if="currentPage === 'pending'" class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-2xl font-bold mb-4">⏳ 내 결재 대기 목록</h2>
+            
+            <div class="mb-6 flex gap-2">
+                <input v-model.number="approverId" type="number" 
+                       placeholder="내 직원 ID 입력" 
+                       class="border px-4 py-2 rounded flex-1">
+                <button @click="loadPending" 
+                        class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+                    조회
+                </button>
+            </div>
+
+            <div v-if="pendingList.length === 0" class="text-center py-12 text-gray-500">
+                <p class="text-xl">대기 중인 결재가 없습니다.</p>
+                <p class="text-sm mt-2">직원 ID를 입력하고 조회 버튼을 클릭하세요.</p>
+            </div>
+
+            <div v-for="item in pendingList" :key="item.requestId" 
+                 class="border rounded-lg p-5 mb-4 bg-gradient-to-r from-blue-50 to-white shadow">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="font-bold text-xl text-blue-900">{{ item.title }}</h3>
+                    <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold">
+                        대기 중
+                    </span>
+                </div>
+                <p class="text-gray-700 mb-3">{{ item.content }}</p>
+                <div class="grid grid-cols-2 gap-2 text-sm text-gray-600 mb-4">
+                    <span>요청 ID: <strong>{{ item.requestId }}</strong></span>
+                    <span>요청자 ID: <strong>{{ item.requesterId }}</strong></span>
+                </div>
+                
+                <!-- 결재 단계 표시 -->
+                <div v-if="item.steps" class="mb-4 p-3 bg-gray-50 rounded">
+                    <p class="text-xs font-semibold text-gray-600 mb-2">결재 단계</p>
+                    <div class="flex gap-2 flex-wrap">
+                        <span v-for="step in item.steps" :key="step.step"
+                              class="px-3 py-1 rounded text-sm"
+                              :class="{
+                                  'bg-green-100 text-green-800': step.status === 'approved',
+                                  'bg-yellow-100 text-yellow-800': step.status === 'pending',
+                                  'bg-red-100 text-red-800': step.status === 'rejected'
+                              }">
+                            {{ step.step }}단계: {{ step.approverId }} ({{ step.status }})
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button @click="processApproval(item.requestId, 'approve')" 
+                            class="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-green-700">
+                        ✓ 승인
+                    </button>
+                    <button @click="processApproval(item.requestId, 'reject')" 
+                            class="flex-1 bg-red-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-red-700">
+                        ✗ 반려
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 전체 현황 -->
+        <div v-if="currentPage === 'dashboard'" class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-2xl font-bold mb-4">📊 전체 결재 현황</h2>
+            
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex gap-4">
+                    <span class="text-sm">총 <strong>{{ approvals.length }}</strong>건</span>
+                    <span class="text-sm text-green-600">승인 <strong>{{ approvedCount }}</strong>건</span>
+                    <span class="text-sm text-yellow-600">진행중 <strong>{{ inProgressCount }}</strong>건</span>
+                    <span class="text-sm text-red-600">반려 <strong>{{ rejectedCount }}</strong>건</span>
+                </div>
+                <button @click="loadApprovals" 
+                        class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">
+                    🔄 새로고침
+                </button>
+            </div>
+
+            <div v-if="approvals.length === 0" class="text-center py-12 text-gray-500">
+                <p class="text-xl">등록된 결재가 없습니다.</p>
+                <p class="text-sm mt-2">결재 요청 페이지에서 새로운 결재를 생성하세요.</p>
+            </div>
+
+            <div v-for="approval in approvals" :key="approval.requestId" 
+                 class="border rounded-lg p-5 mb-4 shadow hover:shadow-lg transition-shadow">
+                <div class="flex justify-between items-start mb-3">
+                    <div class="flex-1">
+                        <h3 class="font-bold text-lg">{{ approval.title }}</h3>
+                        <p class="text-gray-600 mt-1">{{ approval.content }}</p>
+                    </div>
+                    <span :class="{
+                        'bg-green-100 text-green-800': approval.finalStatus === 'approved',
+                        'bg-red-100 text-red-800': approval.finalStatus === 'rejected',
+                        'bg-yellow-100 text-yellow-800': approval.finalStatus === 'in_progress'
+                    }" class="px-4 py-2 rounded-full text-sm font-bold ml-4">
+                        {{ statusText(approval.finalStatus) }}
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-2 text-sm text-gray-600 mb-4">
+                    <span>요청 ID: <strong>{{ approval.requestId }}</strong></span>
+                    <span>요청자 ID: <strong>{{ approval.requesterId }}</strong></span>
+                    <span>생성: {{ formatDate(approval.createdAt) }}</span>
+                </div>
+                
+                <!-- 결재 단계 상세 -->
+                <div class="bg-gray-50 rounded p-4">
+                    <p class="text-xs font-semibold text-gray-600 mb-3">결재 단계 진행 상황</p>
+                    <div class="space-y-2">
+                        <div v-for="step in approval.steps" :key="step.step" 
+                             class="flex items-center gap-3 text-sm">
+                            <span class="font-bold min-w-[60px]">{{ step.step }}단계</span>
+                            <span class="min-w-[100px]">결재자 ID: {{ step.approverId }}</span>
+                            <span :class="{
+                                'text-green-600 font-bold': step.status === 'approved',
+                                'text-red-600 font-bold': step.status === 'rejected',
+                                'text-gray-600': step.status === 'pending'
+                            }">
+                                {{ step.status === 'approved' ? '✓ 승인됨' : 
+                                   step.status === 'rejected' ? '✗ 반려됨' : '⏳ 대기중' }}
+                            </span>
+                            <span v-if="step.updatedAt" class="text-xs text-gray-500">
+                                {{ formatDate(step.updatedAt) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WebSocket 메시지 로그 -->
+        <div class="bg-white shadow rounded-lg p-6 mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">📡 WebSocket 메시지 로그</h2>
+                <button @click="wsLogs = []" class="text-sm text-gray-600 hover:text-gray-800">
+                    로그 지우기
+                </button>
+            </div>
+            <div class="bg-gray-900 text-green-400 p-4 rounded font-mono text-sm h-64 overflow-y-auto">
+                <div v-for="(log, idx) in wsLogs" :key="idx" class="mb-1">
+                    <span class="text-gray-500">[{{ log.time }}]</span> {{ log.message }}
+                </div>
+                <div v-if="wsLogs.length === 0" class="text-gray-600">
+                    WebSocket 메시지가 없습니다.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    vmIp: localStorage.getItem('vmIp') || '10.0.10.49',
+                    testing: false,
+                    connectionStatus: null,
+                    services: [
+                        { name: 'Employee', port: 'employee', status: 'unknown' },
+                        { name: 'Approval Request', port: 'approval-request', status: 'unknown' },
+                        { name: 'Approval Processing', port: 'approval-processing', status: 'unknown' },
+                        { name: 'Notification', port: 'notification', status: 'unknown' }
+                    ],
+                    
+                    currentPage: 'employees',
+                    currentEmployeeId: null,
+                    wsConnected: false,
+                    ws: null,
+                    notifications: [],
+                    wsLogs: [],
+                    
+                    employees: [],
+                    newEmployee: { name: '', department: '', position: '' },
+                    
+                    approvals: [],
+                    newApproval: {
+                        requesterId: null,
+                        title: '',
+                        content: '',
+                        steps: [{ step: 1, approverId: null }]
+                    },
+                    
+                    pendingList: [],
+                    approverId: null
+                };
+            },
+            computed: {
+                approvedCount() {
+                    return this.approvals.filter(a => a.finalStatus === 'approved').length;
+                },
+                inProgressCount() {
+                    return this.approvals.filter(a => a.finalStatus === 'in_progress').length;
+                },
+                rejectedCount() {
+                    return this.approvals.filter(a => a.finalStatus === 'rejected').length;
+                }
+            },
+            methods: {
+                saveVmIp() {
+                    localStorage.setItem('vmIp', this.vmIp);
+                    alert(`VM IP가 저장되었습니다: ${this.vmIp}`);
+                },
+
+                async testConnection() {
+                    this.testing = true;
+                    this.connectionStatus = null;
+                    
+                    try {
+                        // 각 서비스 테스트
+                        const ports = ['employee', 'approval-request', 'approval-processing', 'notification'];
+                        const results = await Promise.allSettled(
+                            ports.map(port => 
+                                fetch(`/api/health/${port}`, { 
+                                    method: 'GET',
+                                    signal: AbortSignal.timeout(3000)
+                                })
+                            )
+                        );
+                        
+                        // 서비스 상태 업데이트
+                        results.forEach((result, idx) => {
+                            this.services[idx].status = result.status === 'fulfilled' && result.value.ok 
+                                ? 'online' : 'offline';
+                        });
+                        
+                        const onlineCount = this.services.filter(s => s.status === 'online').length;
+                        
+                        if (onlineCount === 4) {
+                            this.connectionStatus = {
+                                success: true,
+                                message: '✅ 모든 서비스가 정상 작동 중입니다!',
+                                details: `4개 서비스 모두 연결됨`
+                            };
+                        } else if (onlineCount > 0) {
+                            this.connectionStatus = {
+                                success: false,
+                                message: '⚠️ 일부 서비스만 작동 중입니다',
+                                details: `${onlineCount}/4 서비스 연결됨`
+                            };
+                        } else {
+                            this.connectionStatus = {
+                                success: false,
+                                message: '❌ 모든 서비스에 연결할 수 없습니다',
+                                details: 'VM IP를 확인하거나 서비스 상태를 점검하세요'
+                            };
+                        }
+                    } catch (error) {
+                        this.connectionStatus = {
+                            success: false,
+                            message: '❌ 연결 테스트 실패',
+                            details: error.message
+                        };
+                    } finally {
+                        this.testing = false;
+                    }
+                },
+
+                addLog(message) {
+                    const time = new Date().toLocaleTimeString();
+                    this.wsLogs.unshift({ time, message });
+                    if (this.wsLogs.length > 100) {
+                        this.wsLogs.pop();
+                    }
+                },
+
+                formatDate(dateString) {
+                    if (!dateString) return '-';
+                    const date = new Date(dateString);
+                    return date.toLocaleString('ko-KR');
+                },
+
+                statusText(status) {
+                    const map = {
+                        'approved': '승인 완료',
+                        'rejected': '반려됨',
+                        'in_progress': '진행 중'
+                    };
+                    return map[status] || status;
+                },
+
+                async loadEmployees() {
+                    try {
+                        const res = await fetch(`/api/employees`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        this.employees = await res.json();
+                        console.log('직원 목록 로드:', this.employees.length);
+                    } catch (error) {
+                        alert('직원 목록 로드 실패: ' + error.message);
+                    }
+                },
+
+                async createEmployee() {
+                    if (!this.newEmployee.name || !this.newEmployee.department || !this.newEmployee.position) {
+                        alert('모든 필드를 입력하세요.');
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`/api/employees`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.newEmployee)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        this.newEmployee = { name: '', department: '', position: '' };
+                        await this.loadEmployees();
+                        alert('직원이 추가되었습니다.');
+                    } catch (error) {
+                        alert('직원 추가 실패: ' + error.message);
+                    }
+                },
+                
+                async loadApprovals() {
+                    try {
+                        const res = await fetch(`/api/approvals`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        this.approvals = await res.json();
+                        console.log('결재 목록 로드:', this.approvals.length);
+                    } catch (error) {
+                        alert('결재 목록 로드 실패: ' + error.message);
+                    }
+                },
+
+                async createApproval() {
+                    if (!this.newApproval.requesterId || !this.newApproval.title || !this.newApproval.content) {
+                        alert('필수 필드를 모두 입력하세요.');
+                        return;
+                    }
+                    
+                    if (this.newApproval.steps.some(s => !s.approverId)) {
+                        alert('모든 결재자 ID를 입력하세요.');
+                        return;
+                    }
+
+                    try {
+                        const data = {
+                            requesterId: this.newApproval.requesterId,
+                            title: this.newApproval.title,
+                            content: this.newApproval.content,
+                            steps: this.newApproval.steps.map((s, i) => ({
+                                step: i + 1,
+                                approverId: s.approverId
+                            }))
+                        };
+                        
+                        const res = await fetch(`/api/approvals`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data)
+                        });
+                        
+                        if (!res.ok) {
+                            const errorText = await res.text();
+                            throw new Error(`HTTP ${res.status}: ${errorText}`);
+                        }
+                        
+                        const result = await res.json();
+                        alert(`✅ 결재 요청이 제출되었습니다!\n\n` +
+                              `요청 ID: ${result.requestId}\n` +
+                              `요청자 ID: ${data.requesterId}\n\n` +
+                              `💡 요청자 ID로 WebSocket 연결 시 결재 완료/반려 알림을 받을 수 있습니다.`);
+                        
+                        this.newApproval = {
+                            requesterId: null,
+                            title: '',
+                            content: '',
+                            steps: [{ step: 1, approverId: null }]
+                        };
+                    } catch (error) {
+                        alert('결재 요청 실패: ' + error.message);
+                    }
+                },
+
+                addStep() {
+                    this.newApproval.steps.push({ 
+                        step: this.newApproval.steps.length + 1, 
+                        approverId: null 
+                    });
+                },
+
+                removeStep(idx) {
+                    if (this.newApproval.steps.length > 1) {
+                        this.newApproval.steps.splice(idx, 1);
+                    }
+                },
+                
+                async loadPending() {
+                    if (!this.approverId) {
+                        alert('직원 ID를 입력하세요.');
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`/api/processing/pending/${this.approverId}`);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        this.pendingList = await res.json();
+                        console.log('대기 목록 로드:', this.pendingList.length);
+                    } catch (error) {
+                        alert('대기 목록 로드 실패: ' + error.message);
+                    }
+                },
+
+                async processApproval(requestId, action) {
+                    const confirmed = confirm(`정말로 ${action === 'approve' ? '승인' : '반려'}하시겠습니까?`);
+                    if (!confirmed) return;
+
+                    try {
+                        const res = await fetch(`/api/processing/process`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                approverId: this.approverId,
+                                requestId: requestId,
+                                action: action
+                            })
+                        });
+                        
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        
+                        alert(`✅ ${action === 'approve' ? '승인' : '반려'} 처리되었습니다!\n\n` +
+                              `💡 요청자가 WebSocket에 연결되어 있다면 실시간 알림을 받게 됩니다.`);
+                        await this.loadPending();
+                    } catch (error) {
+                        alert('결재 처리 실패: ' + error.message);
+                    }
+                },
+                
+                connectWebSocket() {
+                    if (!this.currentEmployeeId) {
+                        alert('Employee ID를 입력하세요.');
+                        return;
+                    }
+
+                    if (this.ws) {
+                        this.ws.close();
+                    }
+
+                    const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws/notifications?userId=${this.currentEmployeeId}`;
+                    this.addLog(`연결 시도: ${wsUrl}`);
+
+                    this.ws = new WebSocket(wsUrl);
+                    
+                    this.ws.onopen = () => {
+                        this.wsConnected = true;
+                        this.addLog(`✓ WebSocket 연결 성공 (userId: ${this.currentEmployeeId})`);
+                        alert(`✅ WebSocket 연결 성공!\n\nEmployee ID ${this.currentEmployeeId}로 연결되었습니다.`);
+                    };
+                    
+                    this.ws.onmessage = (event) => {
+                        this.addLog(`📩 메시지 수신: ${event.data}`);
+                        try {
+                            const data = JSON.parse(event.data);
+                            
+                            if (data.type === 'connected') {
+                                this.addLog('✓ 서버 연결 확인됨');
+                                return;
+                            }
+                            
+                            this.notifications.push({
+                                userId: data.userId,
+                                type: data.type,
+                                title: data.title,
+                                message: data.message,
+                                requestId: data.requestId,
+                                timestamp: data.timestamp || new Date().toLocaleTimeString()
+                            });
+                            
+                            setTimeout(() => {
+                                const idx = this.notifications.findIndex(n => 
+                                    n.requestId === data.requestId && n.timestamp === (data.timestamp || new Date().toLocaleTimeString())
+                                );
+                                if (idx !== -1) {
+                                    this.notifications.splice(idx, 1);
+                                }
+                            }, 15000);
+                            
+                        } catch (e) {
+                            this.addLog(`⚠ JSON 파싱 실패: ${event.data}`);
+                        }
+                    };
+                    
+                    this.ws.onclose = () => {
+                        this.wsConnected = false;
+                        this.addLog('✗ WebSocket 연결 종료');
+                    };
+                    
+                    this.ws.onerror = (error) => {
+                        this.addLog(`✗ WebSocket 오류 발생`);
+                        console.error('WebSocket error:', error);
+                    };
+                },
+
+                disconnectWebSocket() {
+                    if (this.ws) {
+                        this.ws.close();
+                        this.ws = null;
+                        this.wsConnected = false;
+                        this.addLog('사용자가 연결을 종료함');
+                    }
+                },
+
+                removeNotification(idx) {
+                    this.notifications.splice(idx, 1);
+                }
+            },
+            mounted() {
+                this.addLog('대시보드 시작');
+                // VM 연결 테스트를 먼저 하도록 자동 로드 제거
+                this.addLog('💡 VM IP를 설정하고 연결 테스트를 진행하세요');
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

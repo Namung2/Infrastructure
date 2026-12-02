@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: approval-request-service
+  namespace: d2house
+  labels:
+    app: approval-request-service
+spec:
+  ports:
+    - port: 8082
+      targetPort: http
+      name: http
+    - port: 9082
+      targetPort: grpc
+      name: grpc
+  selector:
+    app: approval-request-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: approval-request-service
+  namespace: d2house
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: approval-request-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: approval-request-service
+  namespace: d2house
+  labels:
+    app: approval-request-service
+    app.kubernetes.io/part-of: d2house
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: approval-request-service
+  template:
+    metadata:
+      labels:
+        app: approval-request-service
+        tier: app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # 복제본을 서로 다른 워커에 두어 노드 1대 장애에도 1개는 남게 한다
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: approval-request-service
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: approval-request-service
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: approval-request-service
+          image: namung/approval-request-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+              name: http
+            - containerPort: 9082
+              name: grpc
+          env:
+            # Small 워커(가용 약 1.5GiB)에 맞춘 JVM 상한. 이미지 ENTRYPOINT 의 MaxRAMPercentage=75 와 곱해 힙 ≈ 300Mi
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+            - name: MONGO_USERNAME
+              valueFrom: { secretKeyRef: { name: mongodb-secret, key: username } }
+            - name: MONGO_PASSWORD
+              valueFrom: { secretKeyRef: { name: mongodb-secret, key: password } }
+            - name: MONGO_DATABASE
+              valueFrom: { secretKeyRef: { name: mongodb-secret, key: database } }
+            # 자격증명은 Secret 에서 와서 $(VAR) 로 조합한다 (평문 금지)
+            - name: SPRING_DATA_MONGODB_URI
+              value: "mongodb://$(MONGO_USERNAME):$(MONGO_PASSWORD)@mongodb-0.mongodb:27017/$(MONGO_DATABASE)?authSource=admin"
+            - name: EMPLOYEE_SERVICE_URL
+              value: "http://employee-service:8081"
+            - name: GRPC_SERVER_PORT
+              value: "9082"
+            - name: GRPC_APPROVAL_PROCESSING_HOST
+              value: "approval-processing-service"
+            - name: GRPC_APPROVAL_PROCESSING_PORT
+              value: "9083"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:8084"
+            - name: LOGGING_LEVEL_IO_GRPC
+              value: "WARN"
+            - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_DATA_MONGODB
+              value: "WARN"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: { cpu: 150m, memory: 256Mi }
+            limits: { cpu: 800m, memory: 512Mi }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

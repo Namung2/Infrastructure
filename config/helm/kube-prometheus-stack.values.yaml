@@ -1,0 +1,115 @@
+# kube-prometheus-stack 값. 모니터링 전체를 k3s 서버(컨트롤 플레인) 노드에 고정해, 워커 장애 재현 때 측정 도구가 같이 죽지 않게 한다.
+# 설치: config/scripts/install-monitoring.sh  (Grafana 비밀번호는 Secret grafana-admin 에서 읽는다. 파일에 적지 않는다)
+# 참고: 강의 13주차 kps-values.yaml 구조를 따르고 k3s 에 맞게 수정.
+fullnameOverride: kps
+
+# k3s 는 etcd 가 없고 scheduler/controller-manager/proxy 메트릭을 별도 포트로 노출하지 않는다 → 노이즈 알림 방지
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# 모든 구성 요소를 서버 노드에 고정
+prometheusOperator:
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+  admissionWebhooks:
+    patch:
+      nodeSelector: { d2house.io/role: control-plane }
+      tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    nodeSelector: { d2house.io/role: control-plane }
+    tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+    retention: 7d
+    scrapeInterval: 15s
+    # release 라벨이 없는 ServiceMonitor/PodMonitor/Rule 도 수집 (traefik, d2house)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 900Mi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30030
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: false
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  grafana.ini:
+    analytics: { check_for_updates: false, reporting_enabled: false }
+    security: { cookie_secure: false, disable_gravatar: true }
+    users: { allow_sign_up: false }
+
+alertmanager:
+  service:
+    type: NodePort
+    nodePort: 30093
+  alertmanagerSpec:
+    nodeSelector: { d2house.io/role: control-plane }
+    tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+    resources:
+      requests: { cpu: 20m, memory: 48Mi }
+      limits: { memory: 128Mi }
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: ["alertname", "namespace"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
+    receivers:
+      - name: "null"
+
+kube-state-metrics:
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+# node-exporter 는 모든 노드(서버 포함)에서 돈다
+prometheus-node-exporter:
+  tolerations: [{ operator: Exists }]
+  resources:
+    requests: { cpu: 10m, memory: 24Mi }
+    limits: { memory: 64Mi }

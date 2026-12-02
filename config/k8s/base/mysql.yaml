@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb
+  namespace: d2house
+data:
+  # MYSQL_DATABASE 로 만들어진 DB 에 적용된다. 앱 계정(MYSQL_USER)은 이미지가 생성하고 이 DB 전체 권한을 받는다.
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS employees (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      department VARCHAR(100),
+      position VARCHAR(100),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    INSERT INTO employees (name, department, position) VALUES
+    ('Test User A', 'IT', 'CTO'),
+    ('Test User B', 'HR', 'Manager'),
+    ('Test User C', 'Finance', 'Director'),
+    ('Test User D', 'IT', 'Junior Developer'),
+    ('Test User E', 'HR', 'Staff'),
+    ('Test User F', 'Finance', 'Manager'),
+    ('Test User G', 'IT', 'Senior Developer'),
+    ('Test User H', 'Sales', 'Manager');
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: d2house
+  labels:
+    app: mysql
+spec:
+  clusterIP: None
+  ports:
+    - port: 3306
+      targetPort: mysql
+      name: mysql
+  selector:
+    app: mysql
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  namespace: d2house
+  labels:
+    app: mysql
+    app.kubernetes.io/part-of: d2house
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+        tier: database
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          args:
+            - --innodb-buffer-pool-size=128M
+            - --performance-schema=OFF
+            - --max-connections=100
+            - --require-secure-transport=OFF
+          ports:
+            - containerPort: 3306
+              name: mysql
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: mysql-secret, key: root-password } }
+            - name: MYSQL_DATABASE
+              valueFrom: { secretKeyRef: { name: mysql-secret, key: database } }
+            - name: MYSQL_USER
+              valueFrom: { secretKeyRef: { name: mysql-secret, key: username } }
+            - name: MYSQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: mysql-secret, key: password } }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+            - name: initdb
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          resources:
+            requests: { cpu: 200m, memory: 384Mi }
+            limits: { cpu: 1000m, memory: 640Mi }
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysql -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\" -e 'SELECT 1'"]
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            timeoutSeconds: 3
+      volumes:
+        - name: initdb
+          configMap:
+            name: mysql-initdb
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 5Gi

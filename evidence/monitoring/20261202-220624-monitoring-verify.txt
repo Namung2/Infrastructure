@@ -1,0 +1,48 @@
+# monitoring verification 20261202-220624
+NAME                                     READY   STATUS    RESTARTS   AGE     IP            NODE                        NOMINATED NODE   READINESS GATES
+alertmanager-kps-alertmanager-0          2/2     Running   0          2m42s   10.42.x.x    d2house-server-1-32224332   <none>           <none>
+kps-grafana-7f6447fc6f-mswjb             3/3     Running   0          2m53s   10.42.x.x     d2house-server-1-32224332   <none>           <none>
+kps-kube-state-metrics-fb44d6bb4-nqv5d   1/1     Running   0          2m53s   10.42.x.x     d2house-server-1-32224332   <none>           <none>
+kps-operator-85c8b55ff4-8snzn            1/1     Running   0          2m53s   10.42.x.x     d2house-server-1-32224332   <none>           <none>
+kps-prometheus-node-exporter-5nkp9       1/1     Running   0          2m53s   10.0.xx.xx   d2house-agent-4-32224332    <none>           <none>
+kps-prometheus-node-exporter-jrxp4       1/1     Running   0          2m53s   10.0.xx.xx   d2house-agent-1-32224332    <none>           <none>
+kps-prometheus-node-exporter-nlxh5       1/1     Running   0          2m53s   10.0.xx.xx   d2house-agent-2-32224332    <none>           <none>
+kps-prometheus-node-exporter-rgnd8       1/1     Running   0          2m53s   10.0.xx.xx   d2house-server-1-32224332   <none>           <none>
+kps-prometheus-node-exporter-tdf85       1/1     Running   0          2m53s   10.0.xx.xx   d2house-agent-3-32224332    <none>           <none>
+prometheus-kps-prometheus-0              2/2     Running   0          2m41s   10.42.x.x    d2house-server-1-32224332   <none>           <none>
+
+## kubectl top nodes (after app + monitoring)
+NAME                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+d2house-agent-1-32224332    249m         24%      1244Mi          63%         
+d2house-agent-2-32224332    38m          3%       852Mi           43%         
+d2house-agent-3-32224332    67m          6%       915Mi           46%         
+d2house-agent-4-32224332    59m          5%       802Mi           40%         
+d2house-server-1-32224332   205m         10%      2638Mi          67%         
+
+## kubectl top pods -n d2house
+NAME                                           CPU(cores)   MEMORY(bytes)   
+approval-processing-service-594c76d6d4-4hx97   4m           133Mi           
+approval-processing-service-594c76d6d4-wtg6z   5m           122Mi           
+approval-request-service-598b86b44-7hwkh       5m           165Mi           
+approval-request-service-598b86b44-jbdct       5m           180Mi           
+dashboard-8666d4464c-58xsx                     1m           2Mi             
+dashboard-8666d4464c-f845l                     1m           2Mi             
+employee-service-787864885c-cdnr7              5m           189Mi           
+employee-service-787864885c-fshvm              5m           182Mi           
+mongodb-0                                      236m         115Mi           
+mysql-0                                        29m          159Mi           
+notification-service-7568474bcf-l6hgx          4m           105Mi           
+notification-service-7568474bcf-rrkhb          4m           104Mi           
+redis-7b846698d4-p7lz8                         18m          2Mi             
+
+## prometheus targets up
+apiserver                                     up    1
+coredns                                       up    1
+kps-alertmanager                              up    2
+kps-grafana                                   up    1
+kps-operator                                  up    1
+kps-prometheus                                up    2
+kube-state-metrics                            up    1
+kubelet                                       up    15
+node-exporter                                 up    5
+traefik-metrics                               up    1

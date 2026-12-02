@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: d2house
+  labels:
+    app: notification-service
+spec:
+  ports:
+    - port: 8084
+      targetPort: http
+      name: http
+  selector:
+    app: notification-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: notification-service
+  namespace: d2house
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: notification-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: d2house
+  labels:
+    app: notification-service
+    app.kubernetes.io/part-of: d2house
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+        tier: app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # 복제본을 서로 다른 워커에 두어 노드 1대 장애에도 1개는 남게 한다
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: notification-service
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: notification-service
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: notification-service
+          image: namung/notification-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8084
+              name: http
+          env:
+            # Small 워커(가용 약 1.5GiB)에 맞춘 JVM 상한. 이미지 ENTRYPOINT 의 MaxRAMPercentage=75 와 곱해 힙 ≈ 300Mi
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAM=400m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+            - name: LOGGING_LEVEL_COM_ERP_NOTIFICATION
+              value: "INFO"
+            - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SOCKET
+              value: "WARN"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: { cpu: 150m, memory: 256Mi }
+            limits: { cpu: 800m, memory: 512Mi }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

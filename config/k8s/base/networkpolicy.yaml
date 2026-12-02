@@ -1,0 +1,246 @@
+# 네트워크 분리 원칙: 기본 전부 차단 → 필요한 경로만 허용. 앱은 인터넷으로 나갈 수 없다(S4 대응).
+# 호출 관계: traefik → app(8081~8084) / approval-request → employee(8081), approval-processing(gRPC 9083), notification(8084)
+#            approval-processing → approval-request(gRPC 9082), notification(8084) / employee → mysql, redis / approval-request → mongodb
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: d2house
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: d2house
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# Traefik(kube-system) → 앱·대시보드 HTTP 포트
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-from-traefik
+  namespace: d2house
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: tier, operator: In, values: ["app", "web"] }
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: traefik }
+      ports:
+        - { protocol: TCP, port: 8080 }
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8083 }
+        - { protocol: TCP, port: 8084 }
+---
+# 모니터링(Prometheus) → 앱 actuator 스크랩 허용 (monitoring 네임스페이스)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-from-monitoring
+  namespace: d2house
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
+---
+# employee-cache(nginx): ← traefik / → employee-service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: employee-cache
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: employee-cache }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: traefik }
+      ports: [{ protocol: TCP, port: 8080 }]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: employee-service } } }]
+      ports: [{ protocol: TCP, port: 8081 }]
+---
+# employee-service: ← approval-request, employee-cache / → mysql, redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: employee-service
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: employee-service }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: approval-request-service } }
+        - podSelector: { matchLabels: { app: employee-cache } }
+      ports: [{ protocol: TCP, port: 8081 }]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: mysql } } }]
+      ports: [{ protocol: TCP, port: 3306 }]
+    - to: [{ podSelector: { matchLabels: { app: redis } } }]
+      ports: [{ protocol: TCP, port: 6379 }]
+---
+# approval-request-service: ← approval-processing(gRPC) / → mongodb, employee, approval-processing(gRPC), notification
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: approval-request-service
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: approval-request-service }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: approval-processing-service } }
+      ports: [{ protocol: TCP, port: 9082 }]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: mongodb } } }]
+      ports: [{ protocol: TCP, port: 27017 }]
+    - to: [{ podSelector: { matchLabels: { app: employee-service } } }]
+      ports: [{ protocol: TCP, port: 8081 }]
+    - to: [{ podSelector: { matchLabels: { app: approval-processing-service } } }]
+      ports: [{ protocol: TCP, port: 9083 }]
+    - to: [{ podSelector: { matchLabels: { app: notification-service } } }]
+      ports: [{ protocol: TCP, port: 8084 }]
+---
+# approval-processing-service: ← approval-request(gRPC) / → approval-request(gRPC), notification
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: approval-processing-service
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: approval-processing-service }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: approval-request-service } }
+      ports: [{ protocol: TCP, port: 9083 }]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: approval-request-service } } }]
+      ports: [{ protocol: TCP, port: 9082 }]
+    - to: [{ podSelector: { matchLabels: { app: notification-service } } }]
+      ports: [{ protocol: TCP, port: 8084 }]
+---
+# notification-service: ← approval-request, approval-processing / 외부 egress 없음
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: notification-service
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: notification-service }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: approval-request-service } }
+        - podSelector: { matchLabels: { app: approval-processing-service } }
+      ports: [{ protocol: TCP, port: 8084 }]
+  egress: []
+---
+# 데이터 계층: 지정된 앱과 백업 Job 에서만 접근
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: mysql }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: employee-service } }
+        - podSelector: { matchLabels: { app: db-backup } }
+      ports: [{ protocol: TCP, port: 3306 }]
+  egress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: mongodb }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: approval-request-service } }
+        - podSelector: { matchLabels: { app: db-backup } }
+      ports: [{ protocol: TCP, port: 27017 }]
+  egress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: redis }
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: employee-service } }
+      ports: [{ protocol: TCP, port: 6379 }]
+  egress: []
+---
+# 백업 Job: → mysql, mongodb 만
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-backup
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: db-backup }
+  policyTypes: ["Ingress", "Egress"]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: mysql } } }]
+      ports: [{ protocol: TCP, port: 3306 }]
+    - to: [{ podSelector: { matchLabels: { app: mongodb } } }]
+      ports: [{ protocol: TCP, port: 27017 }]
+---
+# dashboard(nginx): egress 없음 (정적 파일만)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dashboard
+  namespace: d2house
+spec:
+  podSelector:
+    matchLabels: { app: dashboard }
+  policyTypes: ["Egress"]
+  egress: []
