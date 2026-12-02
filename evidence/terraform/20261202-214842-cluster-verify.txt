@@ -1,0 +1,48 @@
+# cluster verification 20261202-214842 (IPs masked)
+
+## kubectl get nodes -o wide
+NAME                        STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION             CONTAINER-RUNTIME
+d2house-agent-1-32224332    Ready    <none>          78s   v1.37.2+k3s1   10.0.xx.xx   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic (amd64)   containerd://2.3.7-k3s1
+d2house-agent-2-32224332    Ready    <none>          79s   v1.37.2+k3s1   10.0.xx.xx   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic (amd64)   containerd://2.3.7-k3s1
+d2house-agent-3-32224332    Ready    <none>          78s   v1.37.2+k3s1   10.0.xx.xx   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic (amd64)   containerd://2.3.7-k3s1
+d2house-agent-4-32224332    Ready    <none>          82s   v1.37.2+k3s1   10.0.xx.xx   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic (amd64)   containerd://2.3.7-k3s1
+d2house-server-1-32224332   Ready    control-plane   90s   v1.37.2+k3s1   10.0.xx.xx   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic (amd64)   containerd://2.3.7-k3s1
+
+## taints
+NAME                        ROLE            TAINTS
+d2house-agent-1-32224332    worker          <none>
+d2house-agent-2-32224332    worker          <none>
+d2house-agent-3-32224332    worker          <none>
+d2house-agent-4-32224332    worker          <none>
+d2house-server-1-32224332   control-plane   node-role.kubernetes.io/control-plane
+
+## allocatable
+NAME                        CPU   MEM
+d2house-agent-1-32224332    1     2014320Ki
+d2house-agent-2-32224332    1     2014320Ki
+d2house-agent-3-32224332    1     2014320Ki
+d2house-agent-4-32224332    1     2014320Ki
+d2house-server-1-32224332   2     4008968Ki
+
+## kubectl top nodes
+NAME                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+d2house-agent-1-32224332    25m          2%       311Mi           15%         
+d2house-agent-2-32224332    21m          2%       341Mi           17%         
+d2house-agent-3-32224332    19m          1%       308Mi           15%         
+d2house-agent-4-32224332    21m          2%       324Mi           16%         
+d2house-server-1-32224332   319m         15%      980Mi           25%         
+
+## system pods
+NAMESPACE     NAME                                      READY   STATUS      RESTARTS      AGE   IP          NODE                        NOMINATED NODE   READINESS GATES
+kube-system   coredns-577d995dff-25wjk                  1/1     Running     0             84s   10.42.0.3   d2house-server-1-32224332   <none>           <none>
+kube-system   helm-install-gateway-api-crd-plp4f        0/1     Completed   0             84s   10.42.1.2   d2house-agent-4-32224332    <none>           <none>
+kube-system   helm-install-traefik-crd-d2wkn            0/1     Completed   0             84s   10.42.1.4   d2house-agent-4-32224332    <none>           <none>
+kube-system   helm-install-traefik-mqk52                0/1     Completed   1 (56s ago)   84s   10.42.1.3   d2house-agent-4-32224332    <none>           <none>
+kube-system   local-path-provisioner-56c6584955-djjxs   1/1     Running     0             84s   10.42.0.2   d2house-server-1-32224332   <none>           <none>
+kube-system   metrics-server-778c4649b4-lznwz           1/1     Running     0             84s   10.42.0.4   d2house-server-1-32224332   <none>           <none>
+kube-system   svclb-traefik-0989bc89-5cb9b              2/2     Running     0             51s   10.42.4.2   d2house-agent-1-32224332    <none>           <none>
+kube-system   svclb-traefik-0989bc89-5k6cf              2/2     Running     0             51s   10.42.0.5   d2house-server-1-32224332   <none>           <none>
+kube-system   svclb-traefik-0989bc89-dkgp5              2/2     Running     0             51s   10.42.5.2   d2house-agent-3-32224332    <none>           <none>
+kube-system   svclb-traefik-0989bc89-hlsgv              2/2     Running     0             51s   10.42.3.2   d2house-agent-2-32224332    <none>           <none>
+kube-system   svclb-traefik-0989bc89-xflxx              2/2     Running     0             51s   10.42.1.5   d2house-agent-4-32224332    <none>           <none>
+kube-system   traefik-68df944ff7-kfnkg                  1/1     Running     0             51s   10.42.3.3   d2house-agent-2-32224332    <none>           <none>
