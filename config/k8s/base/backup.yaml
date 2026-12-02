@@ -1,4 +1,19 @@
-# 백업: 15분마다 mysqldump·mongodump → 컨트롤 플레인 노드의 /var/backups/d2house (DB 워커와 다른 노드). RPO 목표 15분.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-backup
+  namespace: d2house
+  labels:
+    app: db-backup
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+# 백업: 15분마다 mysqldump·mongodump → 컨트롤 플레인 노드에 바인딩된 PVC(db-backup, local-path). DB 워커와 다른 노드에 보관. RPO 목표 15분.
+# hostPath 는 PodSecurity baseline 에서 금지되므로 PVC 를 쓴다(local-path 는 첫 소비자 노드에 바인딩 → nodeSelector 로 서버 노드 고정).
 # 보존 7일. 복구 절차는 config/scripts/restore-db.sh.
 apiVersion: batch/v1
 kind: CronJob
@@ -23,7 +38,7 @@ spec:
         spec:
           restartPolicy: Never
           automountServiceAccountToken: false
-          # 백업 저장소는 서버 노드 로컬 디스크: DB 워커 장애와 분리
+          # 백업 저장소(PVC)는 서버 노드 디스크: DB 워커 장애와 분리
           nodeSelector:
             d2house.io/role: control-plane
           tolerations:
@@ -43,10 +58,16 @@ spec:
               command: ["sh", "-c"]
               args:
                 - |
-                  set -e
+                  set -eo pipefail   # 파이프 중간(mysqldump) 실패도 Job 실패로 잡는다
                   TS=$(date +%Y%m%d-%H%M%S)
                   mkdir -p /backup/mysql
-                  mysqldump -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --databases "$MYSQL_DATABASE" | gzip > /backup/mysql/erp_db-$TS.sql.gz
+                  # Job Pod 는 수명이 짧아 NetworkPolicy 허용 목록에 IP 가 반영되기 전에 접속하면 거부된다 → 최대 60초 대기
+                  for i in $(seq 1 12); do mysqladmin -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" ping >/dev/null 2>&1 && break; sleep 5; done
+                  OUT=/backup/mysql/erp_db-$TS.sql.gz
+                  mysqldump -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --databases "$MYSQL_DATABASE" | gzip > "$OUT.tmp"
+                  # 빈 덤프(연결 실패 등)는 백업으로 인정하지 않는다
+                  [ "$(stat -c %s "$OUT.tmp")" -gt 200 ] && gunzip -c "$OUT.tmp" | grep -q "Dump completed" || { echo "backup invalid"; rm -f "$OUT.tmp"; exit 1; }
+                  mv "$OUT.tmp" "$OUT"
                   find /backup/mysql -name '*.sql.gz' -mtime +7 -delete
                   ls -la /backup/mysql | tail -3
               env:
@@ -65,9 +86,8 @@ spec:
                   mountPath: /backup
           volumes:
             - name: backup
-              hostPath:
-                path: /var/backups/d2house
-                type: DirectoryOrCreate
+              persistentVolumeClaim:
+                claimName: db-backup
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -111,10 +131,12 @@ spec:
               command: ["sh", "-c"]
               args:
                 - |
-                  set -e
+                  set -eo pipefail
                   TS=$(date +%Y%m%d-%H%M%S)
                   mkdir -p /backup/mongodb
+                  for i in $(seq 1 12); do mongosh --quiet --host mongodb-0.mongodb --username "$MONGO_USERNAME" --password "$MONGO_PASSWORD" --authenticationDatabase admin --eval 'db.adminCommand("ping")' >/dev/null 2>&1 && break; sleep 5; done
                   mongodump --host mongodb-0.mongodb --username "$MONGO_USERNAME" --password "$MONGO_PASSWORD" --authenticationDatabase admin --db "$MONGO_DATABASE" --archive=/backup/mongodb/erp-$TS.archive.gz --gzip
+                  [ "$(stat -c %s /backup/mongodb/erp-$TS.archive.gz)" -gt 200 ] || { echo "backup invalid"; rm -f /backup/mongodb/erp-$TS.archive.gz; exit 1; }
                   find /backup/mongodb -name '*.archive.gz' -mtime +7 -delete
                   ls -la /backup/mongodb | tail -3
               env:
@@ -135,6 +157,5 @@ spec:
                   mountPath: /backup
           volumes:
             - name: backup
-              hostPath:
-                path: /var/backups/d2house
-                type: DirectoryOrCreate
+              persistentVolumeClaim:
+                claimName: db-backup

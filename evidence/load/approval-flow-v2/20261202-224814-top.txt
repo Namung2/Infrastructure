@@ -1,0 +1,182 @@
+### 22:48:14
+d2house-agent-1-32224332    250m   25%   1047Mi   53%   
+d2house-agent-2-32224332    34m    3%    983Mi    49%   
+d2house-agent-3-32224332    68m    6%    1022Mi   51%   
+d2house-agent-4-32224332    55m    5%    715Mi    36%   
+d2house-server-1-32224332   190m   9%    2627Mi   67%   
+mongodb-0                                      218m   119Mi   
+mysql-0                                        32m    200Mi   
+redis-7b846698d4-p7lz8                         18m    2Mi     
+notification-service-7568474bcf-rrkhb          3m     115Mi   
+notification-service-7568474bcf-l6hgx          3m     112Mi   
+employee-service-787864885c-fshvm              3m     216Mi   
+employee-service-787864885c-cdnr7              3m     216Mi   
+approval-request-service-598b86b44-jbdct       3m     308Mi   
+### 22:48:25
+d2house-agent-1-32224332    326m   32%   1049Mi   53%   
+d2house-agent-2-32224332    39m    3%    967Mi    49%   
+d2house-agent-3-32224332    68m    6%    1024Mi   52%   
+d2house-agent-4-32224332    53m    5%    716Mi    36%   
+d2house-server-1-32224332   172m   8%    2626Mi   67%   
+mongodb-0                                      234m   120Mi   
+mysql-0                                        26m    200Mi   
+redis-7b846698d4-p7lz8                         16m    2Mi     
+approval-request-service-598b86b44-jbdct       6m     308Mi   
+employee-service-787864885c-cdnr7              4m     216Mi   
+notification-service-7568474bcf-rrkhb          3m     115Mi   
+notification-service-7568474bcf-l6hgx          3m     112Mi   
+employee-service-787864885c-fshvm              3m     216Mi   
+### 22:48:36
+d2house-agent-1-32224332    274m   27%   1048Mi   53%   
+d2house-agent-2-32224332    57m    5%    967Mi    49%   
+d2house-agent-3-32224332    80m    8%    1024Mi   52%   
+d2house-agent-4-32224332    67m    6%    715Mi    36%   
+d2house-server-1-32224332   206m   10%   2629Mi   67%   
+mongodb-0                                      234m   120Mi   
+mysql-0                                        30m    200Mi   
+approval-request-service-598b86b44-jbdct       17m    308Mi   
+approval-request-service-598b86b44-7hwkh       16m    364Mi   
+redis-7b846698d4-p7lz8                         15m    2Mi     
+employee-service-787864885c-cdnr7              7m     216Mi   
+approval-processing-service-594c76d6d4-wtg6z   7m     146Mi   
+employee-service-787864885c-fshvm              5m     216Mi   
+### 22:48:46
+d2house-agent-1-32224332    274m   27%   1048Mi   53%   
+d2house-agent-2-32224332    57m    5%    967Mi    49%   
+d2house-agent-3-32224332    80m    8%    1024Mi   52%   
+d2house-agent-4-32224332    67m    6%    715Mi    36%   
+d2house-server-1-32224332   206m   10%   2629Mi   67%   
+mongodb-0                                      234m   120Mi   
+mysql-0                                        30m    200Mi   
+approval-request-service-598b86b44-jbdct       17m    308Mi   
+approval-request-service-598b86b44-7hwkh       16m    364Mi   
+redis-7b846698d4-p7lz8                         15m    2Mi     
+employee-service-787864885c-cdnr7              7m     216Mi   
+approval-processing-service-594c76d6d4-wtg6z   7m     146Mi   
+employee-service-787864885c-fshvm              5m     216Mi   
+### 22:48:57
+d2house-agent-1-32224332    305m   30%   1062Mi   54%   
+d2house-agent-2-32224332    87m    8%    973Mi    49%   
+d2house-agent-3-32224332    97m    9%    1027Mi   52%   
+d2house-agent-4-32224332    67m    6%    716Mi    36%   
+d2house-server-1-32224332   182m   9%    2629Mi   67%   
+mongodb-0                                      207m   120Mi   
+mysql-0                                        37m    200Mi   
+approval-request-service-598b86b44-7hwkh       29m    364Mi   
+approval-request-service-598b86b44-jbdct       28m    308Mi   
+employee-service-787864885c-cdnr7              19m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+employee-service-787864885c-fshvm              12m    216Mi   
+approval-processing-service-594c76d6d4-wtg6z   10m    146Mi   
+### 22:49:07
+d2house-agent-1-32224332    324m   32%   1088Mi   55%   
+d2house-agent-2-32224332    103m   10%   977Mi    49%   
+d2house-agent-3-32224332    103m   10%   1022Mi   51%   
+d2house-agent-4-32224332    78m    7%    716Mi    36%   
+d2house-server-1-32224332   218m   10%   2653Mi   67%   
+mongodb-0                                      208m   230Mi   
+mysql-0                                        42m    200Mi   
+approval-request-service-598b86b44-jbdct       39m    308Mi   
+approval-request-service-598b86b44-7hwkh       35m    364Mi   
+employee-service-787864885c-cdnr7              26m    216Mi   
+employee-service-787864885c-fshvm              22m    216Mi   
+redis-7b846698d4-p7lz8                         16m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   12m    146Mi   
+### 22:49:18
+d2house-agent-1-32224332    337m   33%   1104Mi   56%   
+d2house-agent-2-32224332    125m   12%   979Mi    49%   
+d2house-agent-3-32224332    109m   10%   1024Mi   52%   
+d2house-agent-4-32224332    90m    9%    716Mi    36%   
+d2house-server-1-32224332   182m   9%    2654Mi   67%   
+mongodb-0                                      181m   120Mi   
+approval-request-service-598b86b44-7hwkh       55m    364Mi   
+approval-request-service-598b86b44-jbdct       51m    308Mi   
+mysql-0                                        42m    200Mi   
+employee-service-787864885c-fshvm              36m    216Mi   
+employee-service-787864885c-cdnr7              32m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   10m    146Mi   
+### 22:49:29
+d2house-agent-1-32224332    337m   33%   1104Mi   56%   
+d2house-agent-2-32224332    125m   12%   979Mi    49%   
+d2house-agent-3-32224332    109m   10%   1024Mi   52%   
+d2house-agent-4-32224332    90m    9%    716Mi    36%   
+d2house-server-1-32224332   182m   9%    2654Mi   67%   
+mongodb-0                                      181m   120Mi   
+approval-request-service-598b86b44-7hwkh       55m    364Mi   
+approval-request-service-598b86b44-jbdct       51m    308Mi   
+mysql-0                                        42m    200Mi   
+employee-service-787864885c-fshvm              36m    216Mi   
+employee-service-787864885c-cdnr7              32m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   10m    146Mi   
+### 22:49:39
+d2house-agent-1-32224332    387m   38%   1106Mi   56%   
+d2house-agent-2-32224332    156m   15%   980Mi    49%   
+d2house-agent-3-32224332    117m   11%   1022Mi   51%   
+d2house-agent-4-32224332    98m    9%    716Mi    36%   
+d2house-server-1-32224332   190m   9%    2655Mi   67%   
+mongodb-0                                      275m   120Mi   
+approval-request-service-598b86b44-jbdct       68m    308Mi   
+approval-request-service-598b86b44-7hwkh       61m    364Mi   
+employee-service-787864885c-cdnr7              51m    216Mi   
+mysql-0                                        46m    200Mi   
+employee-service-787864885c-fshvm              38m    216Mi   
+redis-7b846698d4-p7lz8                         17m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   14m    146Mi   
+### 22:49:49
+d2house-agent-1-32224332    371m   37%   1124Mi   57%   
+d2house-agent-2-32224332    151m   15%   983Mi    49%   
+d2house-agent-3-32224332    124m   12%   1023Mi   52%   
+d2house-agent-4-32224332    96m    9%    713Mi    36%   
+d2house-server-1-32224332   178m   8%    2655Mi   67%   
+mongodb-0                                      199m   120Mi   
+approval-request-service-598b86b44-7hwkh       59m    364Mi   
+approval-request-service-598b86b44-jbdct       58m    308Mi   
+mysql-0                                        47m    200Mi   
+employee-service-787864885c-fshvm              40m    216Mi   
+employee-service-787864885c-cdnr7              38m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   14m    146Mi   
+### 22:50:00
+d2house-agent-1-32224332    371m   37%   1124Mi   57%   
+d2house-agent-2-32224332    151m   15%   983Mi    49%   
+d2house-agent-3-32224332    124m   12%   1023Mi   52%   
+d2house-agent-4-32224332    96m    9%    713Mi    36%   
+d2house-server-1-32224332   178m   8%    2655Mi   67%   
+mongodb-0                                      199m   120Mi   
+approval-request-service-598b86b44-7hwkh       59m    364Mi   
+approval-request-service-598b86b44-jbdct       58m    308Mi   
+mysql-0                                        47m    200Mi   
+employee-service-787864885c-fshvm              40m    216Mi   
+employee-service-787864885c-cdnr7              38m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   14m    146Mi   
+### 22:50:10
+d2house-agent-1-32224332    375m   37%   1131Mi   57%   
+d2house-agent-2-32224332    139m   13%   982Mi    49%   
+d2house-agent-3-32224332    109m   10%   1023Mi   52%   
+d2house-agent-4-32224332    84m    8%    713Mi    36%   
+d2house-server-1-32224332   197m   9%    2655Mi   67%   
+mongodb-0                                      199m   120Mi   
+approval-request-service-598b86b44-jbdct       56m    308Mi   
+approval-request-service-598b86b44-7hwkh       52m    364Mi   
+mysql-0                                        50m    200Mi   
+employee-service-787864885c-fshvm              37m    216Mi   
+employee-service-787864885c-cdnr7              35m    217Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   14m    146Mi   
+### 22:50:21
+d2house-agent-1-32224332    376m   37%   1138Mi   57%   
+d2house-agent-2-32224332    143m   14%   983Mi    49%   
+d2house-agent-3-32224332    116m   11%   1024Mi   52%   
+d2house-agent-4-32224332    85m    8%    714Mi    36%   
+d2house-server-1-32224332   176m   8%    2656Mi   67%   
+mongodb-0                                      246m   264Mi   
+approval-request-service-598b86b44-jbdct       57m    308Mi   
+approval-request-service-598b86b44-7hwkh       57m    364Mi   
+employee-service-787864885c-cdnr7              48m    216Mi   
+mysql-0                                        45m    200Mi   
+employee-service-787864885c-fshvm              29m    216Mi   
+redis-7b846698d4-p7lz8                         14m    2Mi     
+approval-processing-service-594c76d6d4-wtg6z   14m    146Mi   
