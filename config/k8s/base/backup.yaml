@@ -55,7 +55,7 @@ spec:
           containers:
             - name: mysqldump
               image: mysql:8.0
-              command: ["sh", "-c"]
+              command: ["bash", "-c"]  # mongo 이미지의 sh 는 dash 라 pipefail 미지원
               args:
                 - |
                   set -eo pipefail   # 파이프 중간(mysqldump) 실패도 Job 실패로 잡는다
@@ -128,7 +128,7 @@ spec:
           containers:
             - name: mongodump
               image: mongo:6.0
-              command: ["sh", "-c"]
+              command: ["bash", "-c"]  # mongo 이미지의 sh 는 dash 라 pipefail 미지원
               args:
                 - |
                   set -eo pipefail

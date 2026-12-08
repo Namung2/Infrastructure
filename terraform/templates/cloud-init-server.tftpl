@@ -16,6 +16,12 @@ packages:
   - curl
   - jq
 write_files:
+  - path: /etc/ssh/sshd_config.d/99-d2house.conf
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
   - path: /etc/rancher/k3s/audit-policy.yaml
     permissions: "0644"
     content: |
@@ -38,7 +44,12 @@ write_files:
         - d2house.io/cluster=${cluster_name}
       node-taint:
         - node-role.kubernetes.io/control-plane=true:NoSchedule
+      # S1 개선: 노드 장애 감지(기본 40s→20s)와 Pod 축출 기본 유예(기본 300s→30s)를 단축
+      kube-controller-manager-arg:
+        - node-monitor-grace-period=20s
       kube-apiserver-arg:
+        - default-not-ready-toleration-seconds=30
+        - default-unreachable-toleration-seconds=30
         - audit-policy-file=/etc/rancher/k3s/audit-policy.yaml
         - audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log
         - audit-log-maxage=365

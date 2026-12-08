@@ -33,7 +33,7 @@ spec:
       containers:
         - name: restore
           image: $IMG
-          command: ["sh", "-ec", '$CMD']
+          command: ["bash", "-ec", '$CMD']
           env: $ENV
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
           volumeMounts: [{ name: backup, mountPath: /backup, readOnly: true }]

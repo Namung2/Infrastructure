@@ -86,13 +86,19 @@ variable "root_disk_size" {
 
 # ---- k3s ----
 variable "k3s_version" {
-  description = "k3s 버전 고정값 (예: v1.33.4+k3s1). 비우면 k3s_channel 의 최신 안정 버전을 설치하고, 설치된 버전을 리포트에 기록한다"
+  description = "k3s 버전 고정값. 최초 배포에서 실측한 버전으로 고정해 재생성 시 같은 버전이 설치되게 한다. 비우면 k3s_channel 의 최신 안정 버전을 설치한다"
   type        = string
-  default     = ""
+  default     = "v1.37.2+k3s1"
 }
 
 variable "k3s_channel" {
   description = "k3s 설치 채널 (k3s_version 이 비어 있을 때 사용)"
   type        = string
   default     = "stable"
+}
+
+variable "k3s_token_rotation" {
+  description = "k3s 조인 토큰 회전 키. 값을 바꾸면(예: 날짜) random_password 가 새 토큰을 만든다. 적용은 config/scripts/rotate-k3s-token.sh (S4 대응)"
+  type        = string
+  default     = "initial"
 }

@@ -1,0 +1,18 @@
+# S4 재현 1: 개발자가 실수로 자격증명이 든 배포 메모를 커밋하려 한다 (모두 더미 값, 실제 키 아님)
+00:07:35 create dummy leak file docs/deploy-notes.md
+00:07:35 git add docs/deploy-notes.md (staging only, never committed)
+00:07:35 gitleaks protect --staged --redact  (pre-commit 과 CI 'secrets' job 이 같은 검사를 한다)
+RuleID:      github-pat
+File:        docs/deploy-notes.md
+Line:        4
+RuleID:      generic-api-key
+File:        docs/deploy-notes.md
+Line:        2
+RuleID:      generic-api-key
+File:        docs/deploy-notes.md
+Line:        5
+12:07AM WRN leaks found: 3
+00:07:35 판단: 커밋 차단. 유출 의심 자격증명은 모두 '노출된 것'으로 간주하고 회전 절차 시작
+00:07:35 containment: unstage + delete
+00:07:35 verify: working tree + history clean
+no leaks found

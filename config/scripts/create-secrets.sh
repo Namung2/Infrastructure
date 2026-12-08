@@ -3,7 +3,7 @@
 # 사용: KUBECONFIG=... config/scripts/create-secrets.sh
 set -euo pipefail
 NS="${NS:-d2house}"
-rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "${1:-24}"; }
+rand() { local s; s=$(openssl rand -hex 32); printf '%s' "${s:0:${1:-24}}"; }  # 파이프 없이 생성 (tr|head 는 pipefail 에서 SIGPIPE 141 로 죽는다)
 kubectl get ns "$NS" >/dev/null 2>&1 || kubectl create ns "$NS"
 kubectl get ns monitoring >/dev/null 2>&1 || kubectl create ns monitoring
 if ! kubectl -n "$NS" get secret mysql-secret >/dev/null 2>&1; then

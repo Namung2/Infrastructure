@@ -1,0 +1,16 @@
+failures BEFORE kill: 3
+first failure after kill: 23:56:35  last: 23:57:36
+kill→first failure 8s ; outage window 61s ; kill→recovery 69s ; seconds with failures 59
+post-kill failures by endpoint: {('employees', '0'): 49, ('pending', '0'): 88, ('notification', '0'): 36, ('approvals', '0'): 102, ('pending', '503'): 173}
+23:55:28 NODES: agent-1=Ready agent-2=Ready agent-3=Ready agent-4=Ready server-1=Ready 
+23:56:27 KILL: poweroff -f on 10.0.xx.xx
+23:56:30 KILL: ssh returned (host down)
+23:56:50 NODES: agent-1=Ready agent-2=Ready agent-3=Ready agent-4=NotReady server-1=Ready 
+23:57:22 NODES: agent-1=Ready agent-2=Ready agent-3=Ready agent-4=NotReady server-1=Ready 
+23:57:24 NODES: agent-1=Ready agent-2=Ready agent-3=Ready agent-4=NotReady server-1=Ready 
+endpoints(processing/employee/approval-request):
+23:55:28 emp=2 req=2 proc=1
+23:56:50 emp=1 req=1 proc=0
+23:57:31 emp=1 req=1 proc=1
+23:57:35 emp=1 req=2 proc=1
+23:57:42 emp=2 req=2 proc=1

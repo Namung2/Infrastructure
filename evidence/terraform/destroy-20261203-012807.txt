@@ -1,0 +1,201 @@
+[0m[1mrandom_password.k3s_token: Refreshing state... [id=none][0m
+[0m[1mdata.cloudstack_service_offering.medium: Reading...[0m[0m
+[0m[1mdata.cloudstack_service_offering.small: Reading...[0m[0m
+[0m[1mdata.cloudstack_zone.this: Reading...[0m[0m
+[0m[1mdata.cloudstack_template.ubuntu: Reading...[0m[0m
+[0m[1mdata.cloudstack_zone.this: Read complete after 0s [id=<uuid-masked>][0m
+[0m[1mdata.cloudstack_service_offering.small: Read complete after 0s [id=<uuid-masked>][0m
+[0m[1mdata.cloudstack_service_offering.medium: Read complete after 0s [id=<uuid-masked>][0m
+[0m[1mdata.cloudstack_template.ubuntu: Read complete after 0s [id=<uuid-masked>][0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Refreshing state... [id=<uuid-masked>][0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[2]: Refreshing state... [id=<uuid-masked>][0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[3]: Refreshing state... [id=<uuid-masked>][0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[1]: Refreshing state... [id=<uuid-masked>][0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[0]: Refreshing state... [id=<uuid-masked>][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform will perform the following actions:
+
+[1m  # random_password.k3s_token[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "random_password" "k3s_token" {
+      [31m-[0m[0m bcrypt_hash = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m id          = "none" [90m-> null[0m[0m
+      [31m-[0m[0m keepers     = {
+          [31m-[0m[0m "rotation" = "2026-12-03"
+        } [90m-> null[0m[0m
+      [31m-[0m[0m length      = 48 [90m-> null[0m[0m
+      [31m-[0m[0m lower       = true [90m-> null[0m[0m
+      [31m-[0m[0m min_lower   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m min_numeric = 0 [90m-> null[0m[0m
+      [31m-[0m[0m min_special = 0 [90m-> null[0m[0m
+      [31m-[0m[0m min_upper   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m number      = true [90m-> null[0m[0m
+      [31m-[0m[0m numeric     = true [90m-> null[0m[0m
+      [31m-[0m[0m result      = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m special     = false [90m-> null[0m[0m
+      [31m-[0m[0m upper       = true [90m-> null[0m[0m
+    }
+
+[1m  # module.k3s_agent.cloudstack_instance.agent[0][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "cloudstack_instance" "agent" {
+      [31m-[0m[0m display_name     = "d2house-agent-1-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m expunge          = true [90m-> null[0m[0m
+      [31m-[0m[0m id               = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m ip_address       = "10.0.xx.xx" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "d2house-agent-1-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m network_id       = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m root_disk_size   = 20 [90m-> null[0m[0m
+      [31m-[0m[0m service_offering = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m start_vm         = true [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {} [90m-> null[0m[0m
+      [31m-[0m[0m template         = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m uefi             = false [90m-> null[0m[0m
+      [31m-[0m[0m user_data        = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m zone             = "DKU" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.k3s_agent.cloudstack_instance.agent[1][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "cloudstack_instance" "agent" {
+      [31m-[0m[0m display_name     = "d2house-agent-2-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m expunge          = true [90m-> null[0m[0m
+      [31m-[0m[0m id               = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m ip_address       = "10.0.xx.xx" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "d2house-agent-2-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m network_id       = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m root_disk_size   = 20 [90m-> null[0m[0m
+      [31m-[0m[0m service_offering = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m start_vm         = true [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {} [90m-> null[0m[0m
+      [31m-[0m[0m template         = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m uefi             = false [90m-> null[0m[0m
+      [31m-[0m[0m user_data        = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m zone             = "DKU" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.k3s_agent.cloudstack_instance.agent[2][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "cloudstack_instance" "agent" {
+      [31m-[0m[0m display_name     = "d2house-agent-3-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m expunge          = true [90m-> null[0m[0m
+      [31m-[0m[0m id               = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m ip_address       = "10.0.xx.xx" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "d2house-agent-3-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m network_id       = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m root_disk_size   = 20 [90m-> null[0m[0m
+      [31m-[0m[0m service_offering = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m start_vm         = true [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {} [90m-> null[0m[0m
+      [31m-[0m[0m template         = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m uefi             = false [90m-> null[0m[0m
+      [31m-[0m[0m user_data        = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m zone             = "DKU" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.k3s_agent.cloudstack_instance.agent[3][0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "cloudstack_instance" "agent" {
+      [31m-[0m[0m display_name     = "d2house-agent-4-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m expunge          = true [90m-> null[0m[0m
+      [31m-[0m[0m id               = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m ip_address       = "10.0.xx.xx" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "d2house-agent-4-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m network_id       = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m root_disk_size   = 20 [90m-> null[0m[0m
+      [31m-[0m[0m service_offering = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m start_vm         = true [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {} [90m-> null[0m[0m
+      [31m-[0m[0m template         = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m uefi             = false [90m-> null[0m[0m
+      [31m-[0m[0m user_data        = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m zone             = "DKU" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1m  # module.k3s_server.cloudstack_instance.server[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "cloudstack_instance" "server" {
+      [31m-[0m[0m display_name     = "d2house-server-1-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m expunge          = true [90m-> null[0m[0m
+      [31m-[0m[0m id               = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m ip_address       = "10.0.xx.xx" [90m-> null[0m[0m
+      [31m-[0m[0m name             = "d2house-server-1-32224332" [90m-> null[0m[0m
+      [31m-[0m[0m network_id       = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m root_disk_size   = 20 [90m-> null[0m[0m
+      [31m-[0m[0m service_offering = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m start_vm         = true [90m-> null[0m[0m
+      [31m-[0m[0m tags             = {} [90m-> null[0m[0m
+      [31m-[0m[0m template         = "<uuid-masked>" [90m-> null[0m[0m
+      [31m-[0m[0m uefi             = false [90m-> null[0m[0m
+      [31m-[0m[0m user_data        = (sensitive value) [90m-> null[0m[0m
+      [31m-[0m[0m zone             = "DKU" [90m-> null[0m[0m
+        [90m# (2 unchanged attributes hidden)[0m[0m
+    }
+
+[1mPlan:[0m [0m0 to add, 0 to change, 6 to destroy.
+
+Changes to Outputs:
+  [31m-[0m[0m agent_ips          = [
+      [31m-[0m[0m "10.0.xx.xx",
+      [31m-[0m[0m "10.0.xx.xx",
+      [31m-[0m[0m "10.0.xx.xx",
+      [31m-[0m[0m "10.0.xx.xx",
+    ] [90m-> null[0m[0m
+  [31m-[0m[0m agent_names        = [
+      [31m-[0m[0m "d2house-agent-1-32224332",
+      [31m-[0m[0m "d2house-agent-2-32224332",
+      [31m-[0m[0m "d2house-agent-3-32224332",
+      [31m-[0m[0m "d2house-agent-4-32224332",
+    ] [90m-> null[0m[0m
+  [31m-[0m[0m ansible_inventory  = <<-EOT
+        [k3s_server]
+        10.0.xx.xx
+        
+        [k3s_agent]
+            10.0.xx.xx
+            10.0.xx.xx
+            10.0.xx.xx
+            10.0.xx.xx
+        
+        [k3s_cluster:children]
+        k3s_server
+        k3s_agent
+        
+        [all:vars]
+        ansible_user=ubuntu
+    EOT [90m-> null[0m[0m
+  [31m-[0m[0m k3s_token          = (sensitive value) [90m-> null[0m[0m
+  [31m-[0m[0m kubeconfig_command = "../config/scripts/fetch-kubeconfig.sh 10.0.xx.xx" [90m-> null[0m[0m
+  [31m-[0m[0m server_ip          = "10.0.xx.xx" [90m-> null[0m[0m
+  [31m-[0m[0m server_name        = "d2house-server-1-32224332" [90m-> null[0m[0m
+[0m[1m
+Do you really want to destroy all resources?[0m
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  [1mEnter a value:[0m [0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[1]: Destroying... [id=<uuid-masked>][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[2]: Destroying... [id=<uuid-masked>][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[0]: Destroying... [id=<uuid-masked>][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[3]: Destroying... [id=<uuid-masked>][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[0]: Still destroying... [id=<uuid-masked>, 00m10s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[1]: Still destroying... [id=<uuid-masked>, 00m10s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[2]: Still destroying... [id=<uuid-masked>, 00m10s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[3]: Still destroying... [id=<uuid-masked>, 00m10s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[1]: Destruction complete after 16s[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[0]: Destruction complete after 16s[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[2]: Still destroying... [id=<uuid-masked>, 00m20s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[3]: Still destroying... [id=<uuid-masked>, 00m20s elapsed][0m[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[2]: Destruction complete after 22s[0m
+[0m[1mmodule.k3s_agent.cloudstack_instance.agent[3]: Destruction complete after 22s[0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Destroying... [id=<uuid-masked>][0m[0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Still destroying... [id=<uuid-masked>, 00m10s elapsed][0m[0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Still destroying... [id=<uuid-masked>, 00m20s elapsed][0m[0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Still destroying... [id=<uuid-masked>, 00m30s elapsed][0m[0m
+[0m[1mmodule.k3s_server.cloudstack_instance.server: Destruction complete after 36s[0m
+[0m[1mrandom_password.k3s_token: Destroying... [id=none][0m[0m
+[0m[1mrandom_password.k3s_token: Destruction complete after 0s[0m
+[0m[1m[32m
+Destroy complete! Resources: 6 destroyed.[0m

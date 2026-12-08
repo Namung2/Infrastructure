@@ -101,6 +101,16 @@ spec:
                 labelSelector:
                   matchLabels:
                     app: employee-cache
+      # 노드 장애 시 기본 300초가 아닌 30초 뒤 다른 노드로 축출되도록 (S1 개선)
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
       containers:
         - name: nginx
           image: nginxinc/nginx-unprivileged:1.27-alpine

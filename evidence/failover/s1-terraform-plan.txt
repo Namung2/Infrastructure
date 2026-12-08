@@ -1,0 +1,4 @@
+  # module.k3s_server.cloudstack_instance.server will be updated in-place
+  ~ resource "cloudstack_instance" "server" {
+      ~ user_data        = (sensitive value)
+Plan: 0 to add, 1 to change, 0 to destroy.

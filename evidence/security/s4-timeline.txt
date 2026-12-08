@@ -1,0 +1,87 @@
+00:32:17 S4 response start: availability load 5m, then rotation
+00:32:37 rotate-secrets.sh all
+00:34:12 rotate-secrets.sh all (retry after fixing password generator)
+00:34:14 mysql: ALTER USER (app + root)
+00:34:16 mysql: update k8s Secret
+00:34:17 mysql: recreate mysql-0 so probes/env use the new password
+00:34:53 mysql: rollout restart employee-service
+00:35:31 mysql: done
+00:35:33 mongodb: changeUserPassword
+00:35:38 mongodb: update k8s Secret
+00:35:39 mongodb: rollout restart approval-request-service
+00:36:14 mongodb: done
+00:36:14 rotation complete (started 00:34:12)
+00:36:33 VERIFY 1: old MySQL app password must be rejected
+Access denied
+00:36:33 VERIFY 2: old MongoDB password must be rejected
+Authentication failed
+00:36:33 VERIFY 3: services work with new credentials
+GET /api/employees?nocache=v -> 200
+POST /api/approvals -> 201
+00:36:38 VERIFY 4: backup jobs work with new credentials
+mysql-backup: 8s
+mongodb-backup: 5s
+00:36:52 VERIFY 5: exfiltration path — app pod cannot reach the internet (NetworkPolicy default-deny egress)
+egress blocked
+employee→mongodb blocked (lateral movement denied)
+00:36:56 VERIFY 6: who read secrets? (kube-apiserver audit log, last 30 min)
+  system:node:d2house-server-1-32224332 watch   mongodb-secret   x17
+  system:node:d2house-server-1-32224332 watch   mysql-secret     x13
+  system:admin                 get     mysql-secret     x11
+  system:admin                 get     mongodb-secret   x5
+  system:node:d2house-agent-2-32224332 watch   mongodb-secret   x4
+  system:node:d2house-agent-1-32224332 watch   mongodb-secret   x4
+  system:node:d2house-agent-4-32224332 watch   mysql-secret     x3
+  system:node:d2house-agent-1-32224332 watch   mysql-secret     x3
+00:37:16 BEFORE-state reference: a pod in a namespace WITHOUT NetworkPolicy (원본 ERP 매니페스트와 같은 조건)
+other-namespace → mysql:3306 blocked by d2house NetworkPolicy
+00:38:04 BEFORE-state (NetworkPolicy 없는 네임스페이스의 Pod): egress to internet: REACHABLE (유출 경로 열림)
+00:41:17 --- clean re-run: rotate-secrets.sh all (single load 20 req/s, 3 workers; agent-4 still powered off after S1) ---
+00:41:17 mysql: ALTER USER (app + root)
+00:41:17 mysql: update k8s Secret
+00:41:18 mysql: recreate mysql-0 so probes/env use the new password
+00:41:53 mysql: rollout restart employee-service
+00:42:24 mysql: done
+00:42:25 mongodb: changeUserPassword
+00:42:55 mongodb step failed on 2nd run (script read stale pod env) → fixed, re-running mongodb rotation
+00:42:55 mongodb: changeUserPassword
+00:42:57 mongodb: update k8s Secret
+00:42:57 mongodb: rollout restart approval-request-service
+00:43:29 mongodb: done
+00:43:29 rotation complete (started 00:42:55)
+01:06:09 --- k3s join token rotation (terraform apply done by user: 1 added, 5 changed, 1 destroyed) ---
+01:06:10 server: k3s token rotate
+time="2026-12-02T16:06:10Z" level=warning msg="Cluster CA certificate is not trusted by the host CA bundle, but the token does not include a CA hash. Use the full token from the server's node-token file to enable Cluster CA validation."
+rotated
+01:06:11 agent 10.0.xx.xx: update token + restart k3s-agent
+ok
+01:06:17 agent 10.0.xx.xx: update token + restart k3s-agent
+ok
+01:06:24 agent 10.0.xx.xx: update token + restart k3s-agent
+ok
+01:06:30 agent 10.0.xx.xx: update token + restart k3s-agent
+ok
+01:06:37 verify nodes
+d2house-agent-1-32224332 Ready
+d2house-agent-2-32224332 Ready
+d2house-agent-3-32224332 Ready
+d2house-agent-4-32224332 Ready
+d2house-server-1-32224332 Ready
+01:06:48 VERIFY token rotation
+  node config token == terraform state token: OK
+  node config token == terraform state token: OK
+  node config token == terraform state token: OK
+  node config token == terraform state token: OK
+  node config token == terraform state token: OK
+  server restart test (token must still validate):
+ok
+  old token rejected for a new join? (server-side check with old hash is not possible without the old value; confirmed instead that agents restarted with the NEW token re-registered)
+  d2house-agent-1-32224332 Ready
+  d2house-agent-2-32224332 Ready
+  d2house-agent-3-32224332 Ready
+  d2house-agent-4-32224332 Ready
+  d2house-server-1-32224332 Ready
+  pods restarted by agent restart: 9 (0 = 무중단)
+  GET /api/employees -> 200
+  terraform plan after rotation:
+  No changes. Your infrastructure matches the configuration.

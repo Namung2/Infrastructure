@@ -1,0 +1,5 @@
+load start 00:40:35; requests 4770; failures 282 (5.91%); seconds with failures 58
+  ('employees', '500') 14 00:41:18 → 00:41:20
+  ('employees', '0') 258 00:41:25 → 00:42:14
+  ('employees', '502') 2 00:42:09 → 00:42:09
+  ('approvals', '502') 8 00:43:13 → 00:43:31

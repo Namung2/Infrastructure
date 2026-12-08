@@ -1,0 +1,15 @@
+  # random_password.k3s_token must be replaced
+      + keepers     = { # forces replacement
+          + "rotation" = "2026-12-03"
+        # (10 unchanged attributes hidden)
+  # module.k3s_agent.cloudstack_instance.agent[0] will be updated in-place
+        # (12 unchanged attributes hidden)
+  # module.k3s_agent.cloudstack_instance.agent[1] will be updated in-place
+        # (12 unchanged attributes hidden)
+  # module.k3s_agent.cloudstack_instance.agent[2] will be updated in-place
+        # (12 unchanged attributes hidden)
+  # module.k3s_agent.cloudstack_instance.agent[3] will be updated in-place
+        # (12 unchanged attributes hidden)
+  # module.k3s_server.cloudstack_instance.server will be updated in-place
+        # (12 unchanged attributes hidden)
+Plan: 1 to add, 5 to change, 1 to destroy.

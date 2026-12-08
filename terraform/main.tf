@@ -4,6 +4,11 @@
 resource "random_password" "k3s_token" {
   length  = 48
   special = false
+
+  # 시크릿 유출 대응(S4): var.k3s_token_rotation 을 바꾸면 토큰을 재생성한다
+  keepers = {
+    rotation = var.k3s_token_rotation
+  }
 }
 
 locals {

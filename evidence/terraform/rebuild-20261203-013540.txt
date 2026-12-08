@@ -1,0 +1,19 @@
+01:35:41 STEP 1 wait for k3s server + kubeconfig
+01:35:44 STEP 2 wait for 5 nodes Ready
+   d2house-agent-1-32224332 Ready v1.37.2+k3s1
+   d2house-agent-2-32224332 Ready v1.37.2+k3s1
+   d2house-agent-3-32224332 Ready v1.37.2+k3s1
+   d2house-agent-4-32224332 Ready v1.37.2+k3s1
+   d2house-server-1-32224332 Ready v1.37.2+k3s1
+01:35:45 STEP 3 secrets + app (kustomize overlays/ha)
+01:37:58 STEP 4 app pods ready
+01:37:58 STEP 5 restore data from /Users/namung2/Infra/dr-backups
+01:38:56 STEP 6 verify service + restored data
+   GET / -> 200
+   employees: 13 | DR marker restored: True
+   approvals: 1
+   POST /api/approvals -> 502
+01:38:57 SERVICE RESTORED (monitoring install follows, not part of service RTO)
+01:38:57 STEP 7 monitoring
+     10 Running
+01:40:51 DONE

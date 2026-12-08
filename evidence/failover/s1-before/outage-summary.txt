@@ -1,0 +1,12 @@
+requests=9516 failures=2369 (24.89%)
+first failure 23:40:10, last failure 23:47:19, outage window 429s, kill at 23:41:04 → first failure after 86346s
+seconds with any failure: 368
+  approvals      status=0    507
+  employees      status=0    11
+  notification   status=0    11
+  pending        status=0    263
+  pending        status=503  1577
+failures BEFORE kill: seconds= 1 count= 1 detail= {('approvals', '0'): 1}
+first failure after kill: 23:41:13  last: 23:47:19
+kill→first failure 9s ; outage window 366s ; kill→recovery 375s
+post-kill failures by endpoint: {('pending', '0'): 263, ('approvals', '0'): 506, ('pending', '503'): 1577, ('employees', '0'): 11, ('notification', '0'): 11}

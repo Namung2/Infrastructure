@@ -1,0 +1,46 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+terraform.tfvars
+*.auto.tfvars
+crash.log
+crash.*.log
+.terraform.tfstate.lock.info
+
+# Kubernetes / secrets
+kubeconfig*
+*.kubeconfig
+.env
+.env.*
+!.env.example
+config/k8s/**/secret*.yaml
+!config/k8s/**/*.example.yaml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+!*.pub
+
+# Tooling / OS
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.log
+tests/k6/results/
+*.zip
+
+# Terraform plan artifacts (plan.json 에는 k3s 토큰 등 sensitive 값이 평문으로 들어간다)
+terraform/tfplan
+terraform/plan.json
+terraform/*.plan.json
+evidence/load/*/*-raw.json.gz
+
+# 재해 복구 리허설용 백업 사본 (테스트 데이터, 커밋하지 않는다)
+dr-backups/
+
+# k6 원본 결과(요청 URL에 IP 포함)는 커밋하지 않는다
+evidence/security/contaminated-run/load/*-raw.json.gz

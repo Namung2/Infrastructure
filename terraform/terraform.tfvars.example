@@ -17,3 +17,6 @@ ssh_public_key = "ssh-ed25519 AAAA...example user@host"
 
 # 클러스터 규모 (학생 쿼터 6 vCPU / 12GB 기준: 서버 Medium 1 + 에이전트 Small 4)
 agent_count = 4
+
+# k3s 조인 토큰 회전 키 (S4 대응). 회전할 때 값을 바꾼다 (예: "2026-12-03")
+k3s_token_rotation = "initial"
