@@ -16,6 +16,8 @@ copy_listed() {
 }
 
 copy_listed . "$dest"
+# docs/ 는 공개 저장소에서 제외(.gitignore)했지만 제출물에는 넣는다
+rsync -a --exclude "REPORT.html" docs/ "$dest/docs/"
 mkdir -p "$dest/app/erp" && copy_listed app/erp "$dest/app/erp"
 
 forbidden=$(cd "$dest" && find . \( -name '*.tfstate*' -o -name 'terraform.tfvars' -o -name 'kubeconfig*' -o -name '.env' -o -name '*.pem' -o -name 'plan.json' -o -name '.terraform' -o -name 'node_modules' -o -name '*-raw.json.gz' \) | head)

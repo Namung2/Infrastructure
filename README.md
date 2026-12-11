@@ -5,14 +5,14 @@
 
 Solid Cloud(Apache CloudStack) 위에 **Terraform 으로 k3s 클러스터(서버 1 + 워커 4)를 만들고**, Spring Boot 마이크로서비스 4개로 된 사내 ERP 를 올려 성능·가용성·보안·비용을 측정하고 장애·보안 사고 시나리오를 재현·대응했다. 우선순위는 1) 보안·규제 2) 가용성.
 
-- 리포트: [docs/REPORT.md](docs/REPORT.md) · [docs/REPORT.pdf](docs/REPORT.pdf)
+- 리포트: `docs/REPORT.md`, `docs/REPORT.pdf` (제출물에 포함)
 - 시나리오: [S1 장애](scenarios/S1-failure/README.md) · [S4 보안 사고](scenarios/S4-security-incident/README.md) · [S3 규제](scenarios/S3-compliance/README.md)
-- 측정 원장: [docs/measurements.md](docs/measurements.md) · 정적 분석: [docs/static-analysis.md](docs/static-analysis.md) · 비용: [docs/cost.md](docs/cost.md) · 오픈소스: [THIRD_PARTY.md](THIRD_PARTY.md)
+- 측정 원장·정적 분석·비용: `docs/` (제출물에 포함) · 오픈소스: [THIRD_PARTY.md](THIRD_PARTY.md)
 
 ## 구성도
-![architecture](docs/diagrams/architecture.png)
+![architecture](assets/architecture.png)
 
-## 주요 수치 (모두 실측, 근거는 docs/measurements.md 와 evidence/)
+## 주요 수치 (모두 실측, 근거는 evidence/)
 | 항목 | 값 |
 |---|---|
 | 인프라 생성 | `terraform apply` 1분 31초, 노드 5대 Ready 까지 약 4분 |
@@ -66,7 +66,8 @@ cd terraform && terraform destroy
 | `tests/` | k6 부하 스크립트, 장애 주입·감시 스크립트, 리포트 차트 생성기 |
 | `scenarios/` | S1, S4, S3 타임라인·조치·포스트모템 |
 | `evidence/` | 검사 로그, k6 결과, 감시 로그, 캡처 (IP·ID 마스킹) |
-| `docs/` | REPORT, measurements(측정 원장), static-analysis, cost, backlog, diagrams |
+| `docs/` | REPORT, 측정 원장, 정적 분석, 비용, 구성도 (제출물에만 포함) |
+| `assets/` | README 용 구성도 |
 | `.github/workflows/ci.yml` | fmt·validate·tflint·trivy·conftest·gitleaks 자동 실행 |
 
 ## 주의
