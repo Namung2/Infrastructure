@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt
 
 plt.rcParams["font.family"] = "AppleGothic"
 plt.rcParams["axes.unicode_minus"] = False
+plt.rcParams["font.size"] = 13  # 본문 폭으로 줄여도 읽히는 크기
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "docs", "diagrams")
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%S"
@@ -52,7 +53,7 @@ def metric(tag, name, key):
 def failover_chart():
     runs = [("s1-before", "개선 전: replicas 1, 축출 유예 300초", "23:41:04"),
             ("s1-after", "개선 후: replicas 2 + toleration 30초 + grace 20초", "23:56:27")]
-    fig, axes = plt.subplots(2, 1, figsize=(10, 5.2), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(8.4, 5.4), sharex=True)
     for ax, (tag, title, kill_time) in zip(axes, runs):
         elapsed, ok, failed, start = per_second(tag)
         kill = datetime.datetime.combine(start.date(), datetime.datetime.strptime(kill_time, "%H:%M:%S").time())
@@ -61,10 +62,10 @@ def failover_chart():
         ax.fill_between(elapsed, ok, color="#4CAF50", alpha=.7, label="성공(200)/초")
         ax.fill_between(elapsed, failed, color="#E53935", alpha=.85, label="실패/초")
         ax.axvline(kill_at, color="k", ls="--", lw=1)
-        ax.text(kill_at + 3, max(ok) * .9, "agent-4 전원 차단", fontsize=9)
-        ax.set_title(f"{title} — 실패 {sum(failed)}/{total} ({100 * sum(failed) / total:.1f}%)", fontsize=10)
+        ax.text(kill_at + 3, max(ok) * .9, "agent-4 전원 차단", fontsize=12)
+        ax.set_title(f"{title} — 실패 {sum(failed)}/{total} ({100 * sum(failed) / total:.1f}%)", fontsize=13)
         ax.set_ylabel("요청/초")
-        ax.legend(loc="lower right", fontsize=8)
+        ax.legend(loc="lower right", fontsize=11)
     axes[1].set_xlabel("부하 시작 후 경과(초), 20 req/s 합성 트래픽")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "chart-s1-failover.png"), dpi=140)
@@ -73,7 +74,8 @@ def failover_chart():
 
 def bar(ax, title, labels, values, colors, fmt):
     ax.bar(labels, values, color=colors)
-    ax.set_title(title, fontsize=10)
+    ax.set_title(title, fontsize=13, pad=10)
+    ax.set_ylim(0, max(values) * 1.18)  # 막대 위 숫자가 제목에 닿지 않게
     for i, value in enumerate(values):
         ax.text(i, value, format(value, fmt), ha="center", va="bottom")
 
@@ -81,7 +83,7 @@ def bar(ax, title, labels, values, colors, fmt):
 def load_chart():
     before, after = "approval-flow-v3", "approval-flow-v4-fixed"
     red, green = "#E57373", "#66BB6A"
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.8))
     bar(axes[0], "사원 조회 p95 (ms), 50 VU", ["캐시 off", "캐시 on"],
         [metric("cache-off", "http_req_duration", "p(95)"), metric("cache-on", "http_req_duration", "p(95)")],
         ["#90A4AE", "#FBC02D"], ".0f")

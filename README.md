@@ -26,7 +26,7 @@ Solid Cloud(Apache CloudStack) 위에 **Terraform 으로 k3s 클러스터(서버
 | 전송 암호화 전후 | 노드 간 패킷에서 평문 SQL·데이터 18패킷 → 0패킷. p95 133 → 199ms (SLO 500ms 이내) |
 | 알림 | 5종 등록, 4종을 실제 장애로 발화 확인 (85초~109초, 백업 지연 35분) |
 | 정적 분석 | Terraform 지적 0건, k8s 매니페스트 trivy 실패 97 → 19건(사유 기록) |
-| 비용 (AWS 서울 환산) | 약 $123.5/월, 100명 기준 사용자당 $1.24 |
+| 비용 (AWS 서울 환산) | 약 $124.8/월, 100명 기준 사용자당 $1.25 |
 
 ## 실행 방법
 사전 준비: terraform ≥ 1.5, kubectl, helm, k6, tflint, trivy, conftest, gitleaks. Solid Cloud VPN 연결.

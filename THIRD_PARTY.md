@@ -30,7 +30,7 @@
 | nginx (unprivileged) | 1.27-alpine | BSD-2-Clause | https://github.com/nginx/docker-nginx-unprivileged | 대시보드 정적 파일 서빙 |
 | Spring Boot (ERP 앱) | (app/erp 기준) | Apache-2.0 | https://spring.io | 애플리케이션 프레임워크 |
 | Vue.js (ERP 대시보드) | (app/erp 기준) | MIT | https://vuejs.org | 프런트엔드 |
-| Graphviz / pandoc / matplotlib | 16.1.2 / 3.14 / 3.11 | EPL-2.0 / GPL-2.0+ / PSF 기반 | graphviz.org, pandoc.org, matplotlib.org | 구성도·PDF·차트 생성 (도구로만 사용) |
+| pandoc / matplotlib | 3.14 / 3.11 | GPL-2.0+ / PSF 기반 | pandoc.org, matplotlib.org | PDF·차트 생성 (도구로만 사용). 구성도·흐름도는 자체 스크립트로 SVG 를 직접 생성 |
 | shellcheck | 0.12.0 | GPL-3.0 | https://github.com/koalaman/shellcheck | 셸 스크립트 린트 (도구로만 사용) |
 | Namung2/ERP-projects | main | 본인 저작 | https://github.com/Namung2/ERP-projects | 애플리케이션 소스 (서브모듈) |
 
