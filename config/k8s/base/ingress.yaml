@@ -6,6 +6,17 @@
 #   /api/notifications/**  → notification-service
 #   /api/ws/**             → notification-service (WebSocket)
 #   /api/health/<svc>      → 각 서비스 /actuator/health 로 재작성
+# 전송 구간 암호화: 443(websecure)에서만 서비스한다. 인증서 d2house-tls 는 cert-manager 가 사내 CA 로 발급·갱신하고,
+# 80(web)으로 온 요청은 모두 HTTPS 로 리다이렉트한다.
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: d2house
+spec:
+  defaultCertificate:
+    secretName: d2house-tls
+---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -33,6 +44,7 @@ metadata:
 spec:
   headers:
     frameDeny: true
+    stsSeconds: 31536000
     contentTypeNosniff: true
     browserXssFilter: true
     referrerPolicy: "no-referrer"
@@ -53,7 +65,7 @@ metadata:
   name: d2house-api
   namespace: d2house
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.middlewares: d2house-strip-api@kubernetescrd,d2house-security-headers@kubernetescrd,d2house-ratelimit@kubernetescrd
 spec:
   ingressClassName: traefik
@@ -82,7 +94,7 @@ metadata:
   name: d2house-health
   namespace: d2house
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.middlewares: d2house-health-rewrite@kubernetescrd,d2house-security-headers@kubernetescrd
 spec:
   ingressClassName: traefik
@@ -108,8 +120,35 @@ metadata:
   name: d2house-web
   namespace: d2house
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.middlewares: d2house-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: dashboard, port: { name: http } } }
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: d2house
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: d2house-redirect
+  namespace: d2house
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: d2house-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

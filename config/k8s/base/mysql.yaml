@@ -71,7 +71,7 @@ spec:
             - --innodb-buffer-pool-size=128M
             - --performance-schema=OFF
             - --max-connections=100
-            - --require-secure-transport=OFF
+            - --require-secure-transport=ON  # TLS 가 아닌 TCP 접속 거부 (앱·백업 모두 TLS)
           ports:
             - containerPort: 3306
               name: mysql

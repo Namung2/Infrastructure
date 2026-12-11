@@ -1,5 +1,3 @@
-# 루트 모듈은 공통 값을 만들고 모듈을 호출하는 일만 한다.
-
 # k3s 조인 토큰. state에만 저장되고 output은 sensitive 로 가린다.
 resource "random_password" "k3s_token" {
   length  = 48

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# 제출용 zip 생성: git 이 추적하거나 추적 가능한 파일만 담는다 (.gitignore 대상인 tfvars·tfstate·kubeconfig·.terraform 등은 자동 제외).
+# 사용: ./package.sh   → 32224332_조남웅_최종과제.zip
+set -euo pipefail
+cd "$(dirname "$0")"
+NAME="32224332_조남웅_최종과제"
+stage=$(mktemp -d)
+dest="$stage/$NAME"; mkdir -p "$dest"
+
+# git 이 아는 파일 중 실제로 존재하는 것만 복사한다 (삭제했지만 아직 커밋하지 않은 파일 제외)
+copy_listed() {
+  local src=$1 to=$2
+  (cd "$src" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' file; do
+    [ -e "$file" ] && [ "$file" != package.sh ] && printf '%s\0' "$file"
+  done | rsync -a --from0 --files-from=- . "$to/")
+}
+
+copy_listed . "$dest"
+mkdir -p "$dest/app/erp" && copy_listed app/erp "$dest/app/erp"
+
+forbidden=$(cd "$dest" && find . \( -name '*.tfstate*' -o -name 'terraform.tfvars' -o -name 'kubeconfig*' -o -name '.env' -o -name '*.pem' -o -name 'plan.json' -o -name '.terraform' -o -name 'node_modules' -o -name '*-raw.json.gz' \) | head)
+[ -z "$forbidden" ] || { echo "forbidden files in package:"; echo "$forbidden"; exit 1; }
+gitleaks detect --source "$dest" --no-git --redact >/dev/null 2>&1 || { echo "gitleaks found secrets in package"; exit 1; }
+
+rm -f "$NAME.zip"
+(cd "$stage" && zip -qr -X "$OLDPWD/$NAME.zip" "$NAME")
+echo "created $NAME.zip: $(du -h "$NAME.zip" | cut -f1), $(unzip -l "$NAME.zip" | tail -1 | awk '{print $2}') files"

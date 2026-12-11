@@ -49,6 +49,14 @@ spec:
           operator: Exists
           effect: NoExecute
           tolerationSeconds: 30
+      topologySpreadConstraints:
+        # 서비스 종류와 무관하게 D2house 워크로드 전체를 노드에 고루 편다 (서비스별 규칙만으로는 두 노드에 쏠릴 수 있음)
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchExpressions:
+              - { key: tier, operator: In, values: ["app", "web", "cache"] }
       containers:
         - name: redis
           image: redis:7.2-alpine

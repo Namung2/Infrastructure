@@ -44,3 +44,10 @@ dr-backups/
 
 # k6 원본 결과(요청 URL에 IP 포함)는 커밋하지 않는다
 evidence/security/contaminated-run/load/*-raw.json.gz
+
+# Python 캐시
+__pycache__/
+*.pyc
+
+# 클러스터마다 달라지는 CA 인증서 사본
+*.crt

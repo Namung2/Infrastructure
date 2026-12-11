@@ -1,0 +1,18 @@
+# 개선 전: MySQL 노드의 물리 인터페이스에서 8초간 캡처 (flannel VXLAN, UDP 8472) — 02:29:46
+# 다른 노드의 employee-service → mysql 트래픽에서 평문 문자열 검색
+captured packets (VXLAN): 166
+packets containing SQL text 'select' : 6
+packets containing row data 'Test User': 12
+sample (평문으로 보이는 SQL):
+   select e1_0.id,e1_0.created_at,e1_0.department,e1_0.name,e1_0.position from employees e1_0
+   select e1_0.id,e1_0.created_at,e1_0.department,e1_0.name,e1_0.position from employees e1_0
+sample (평문으로 보이는 데이터):
+   Test User A
+   Test User B
+   Test User C
+   Test User D
+   Test User E
+   Test User F
+   Test User G
+   Test User H
+   Test User I

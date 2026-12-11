@@ -65,6 +65,7 @@ spec:
                 labelSelector:
                   matchLabels:
                     app: dashboard
+                matchLabelKeys: ["pod-template-hash"]  # 롤링 업데이트 중 옛 리비전은 세지 않는다
       # 노드 장애 시 기본 300초가 아닌 30초 뒤 다른 노드로 축출되도록 (S1 개선)
       tolerations:
         - key: node.kubernetes.io/not-ready
@@ -75,6 +76,14 @@ spec:
           operator: Exists
           effect: NoExecute
           tolerationSeconds: 30
+      topologySpreadConstraints:
+        # 서비스 종류와 무관하게 D2house 워크로드 전체를 노드에 고루 편다 (서비스별 규칙만으로는 두 노드에 쏠릴 수 있음)
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchExpressions:
+              - { key: tier, operator: In, values: ["app", "web", "cache"] }
       containers:
         - name: nginx
           image: nginxinc/nginx-unprivileged:1.27-alpine

@@ -1,0 +1,14 @@
+# MySQL TLS 필수 검증 — 02:36:39
+## 서버 설정
+require_secure_transport	ON
+tls_version	TLSv1.2,TLSv1.3
+## TLS 없는 TCP 접속 시도 (거부되어야 함)
+ERROR 3159 (HY000): Connections using insecure transport are prohibited while --require_secure_transport=ON.
+## TLS 접속 (허용, 암호 스위트 표시)
+Ssl_cipher	TLS_AES_256_GCM_SHA384
+## 앱 세션: 서버가 TLS 아닌 TCP 를 거부하므로, 아래 서비스 호출이 성공한다는 것은 앱(employee-service)이 TLS 로 접속했다는 뜻이다
+## 서비스 동작
+GET /api/employees?nocache -> 200
+POST /api/employees -> 201
+## 백업 Job (TLS 로 접속)
+mysql-backup: 9s

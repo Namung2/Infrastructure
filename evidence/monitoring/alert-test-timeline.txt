@@ -1,0 +1,27 @@
+# 알림 발화 시험 타임라인 (2026-12-09)
+02:00:55 BackupStale 시험 시작: cronjob mysql-backup suspend=true (마지막 성공 후 30분 + for 5분 뒤 발화 예상)
+02:02:26 시험 1 시작: approval-processing-service replicas 1 → 0 (부하 20 req/s 진행 중)
+02:09:57 수신기 로그:
+17:03:51 FIRING D2houseSingleReplicaDown page 결재 처리 서비스(단일 복제본)가 내려갔다
+02:09:57 복구: replicas 0 → 1
+02:10:37 결과: SingleReplicaDown 은 85초 만에 전달, HighErrorRate 는 미발화 → 원인: 서비스 메트릭이 백엔드 0개 503 을 세지 않음(진입점 503 2,305건 vs 서비스 0건). 규칙을 진입점 메트릭으로 수정
+02:12:09 시험 2 시작(규칙 수정 후): approval-processing-service replicas 1 → 0
+02:13:52 수신기 로그(시험 2):
+17:03:51 FIRING D2houseSingleReplicaDown page 결재 처리 서비스(단일 복제본)가 내려갔다
+17:10:51 RESOLVED D2houseSingleReplicaDown page 결재 처리 서비스(단일 복제본)가 내려갔다
+17:13:51 FIRING D2houseSingleReplicaDown page 결재 처리 서비스(단일 복제본)가 내려갔다
+17:13:51 FIRING D2houseHighErrorRate page D2house 5xx 비율이 1% 를 넘었다 (SLO 99.9%)
+error ratio now: 0.144
+02:13:52 복구: replicas 0 → 1
+02:25:02 시험 3 시작: agent-2 의 k3s-agent 중지 (노드 NotReady 유도, VM 은 켜 둠)
+02:26:56 수신기 로그(시험 3):
+17:26:51 FIRING D2houseNodeNotReady page 노드 d2house-agent-2-32224332 가 NotReady — 콘솔에서 VM 상태 확인 후 Start
+   d2house-agent-2-32224332 NotReady
+02:26:56 복구: k3s-agent 시작
+(resolved) 17:14:51 RESOLVED D2houseSingleReplicaDown page 결재 처리 서비스(단일 복제본)가 내려갔다
+(resolved) 17:19:51 RESOLVED D2houseHighErrorRate page D2house 5xx 비율이 1% 를 넘었다 (SLO 99.9%)
+(resolved) 17:27:51 RESOLVED D2houseNodeNotReady page 노드 d2house-agent-2-32224332 가 NotReady — 콘솔에서 VM 상태 확인 후 Start
+02:35:24 시험 4 수신기 로그 (백업 중지 02:00:55, 마지막 성공 02:00:09):
+17:35:21 FIRING D2houseBackupStale ticket mysql-backup 가 30분 넘게 성공하지 못했다 (RPO 15분 위반 위험)
+02:35:24 복구: cronjob mysql-backup suspend=false
+mysql-backup: 4s

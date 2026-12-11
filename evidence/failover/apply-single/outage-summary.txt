@@ -1,0 +1,6 @@
+requests=11754 failures=360 (3.06%)
+first failure 16:25:11, last 16:26:02, window 51s, seconds with failures 32
+  approvals      status=0    111
+  employees      status=0    108
+  notification   status=0    69
+  pending        status=0    72

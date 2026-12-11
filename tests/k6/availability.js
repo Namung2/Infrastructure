@@ -29,8 +29,8 @@ const targets = [
 ];
 
 export default function () {
-  const t = targets[__ITER % targets.length];
-  const res = http.get(t.url(), { tags: { name: t.name }, timeout: '5s' });
+  const target = targets[__ITER % targets.length];
+  const res = http.get(target.url(), { tags: { name: target.name }, timeout: '5s' });
   const ok = check(res, { ok: (r) => r.status === 200 });
-  if (!ok) failures.add(1, { name: t.name });
+  if (!ok) failures.add(1, { name: target.name });
 }

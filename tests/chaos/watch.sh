@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
-# 장애 주입 중 1초 간격으로 노드 상태·Pod 상태·엔드포인트 수를 기록한다 (타임라인 근거).
-# 사용: tests/chaos/watch.sh <out-file> [duration-sec]
+# 장애 주입 중 1초마다 노드 상태와 서비스별 Ready 엔드포인트 수를 기록한다 (변할 때만 출력).
+# 사용: watch.sh <출력 파일> [초=600]
 set -uo pipefail
-OUT="${1:?out}"; DUR="${2:-600}"
+out="${1:?out}"; duration="${2:-600}"
 export KUBECONFIG="${KUBECONFIG:-$(cd "$(dirname "$0")/../.." && pwd)/kubeconfig}"
-end=$(( $(date +%s) + DUR ))
-prev=""
-while [ "$(date +%s)" -lt "$end" ]; do
+NS=d2house
+SERVICES=(employee-service approval-request-service approval-processing-service notification-service dashboard employee-cache)
+
+ready_endpoints() {
+  kubectl -n $NS get endpointslices -l "kubernetes.io/service-name=$1" -o json 2>/dev/null |
+    python3 -c 'import sys,json; print(sum(1 for s in json.load(sys.stdin)["items"] for e in s.get("endpoints",[]) if e.get("conditions",{}).get("ready")))'
+}
+
+deadline=$(($(date +%s) + duration)); last=""
+while [ "$(date +%s)" -lt "$deadline" ]; do
   nodes=$(kubectl get nodes --no-headers 2>/dev/null | awk '{printf "%s=%s ", $1, $2}')
-  pods=$(kubectl -n d2house get pods --no-headers 2>/dev/null | awk '{split($2,r,"/"); st=$3; printf "%s:%s/%s:%s ", $1, r[1], r[2], st}')
-  eps=$(for s in employee-service approval-request-service approval-processing-service notification-service dashboard employee-cache; do n=$(kubectl -n d2house get endpointslices -l kubernetes.io/service-name=$s -o json 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); print(sum(1 for s in d["items"] for e in s.get("endpoints",[]) if e.get("conditions",{}).get("ready")))'); printf "%s=%s " "$s" "$n"; done)
-  cur="$nodes | $eps"
-  if [ "$cur" != "$prev" ]; then echo "$(date +%H:%M:%S) NODES: $nodes"; echo "$(date +%H:%M:%S) READY-ENDPOINTS: $eps"; echo "$(date +%H:%M:%S) PODS: $pods"; prev="$cur"; fi
+  endpoints=$(for service in "${SERVICES[@]}"; do printf "%s=%s " "$service" "$(ready_endpoints "$service")"; done)
+  if [ "$nodes | $endpoints" != "$last" ]; then
+    now=$(date +%H:%M:%S)
+    pods=$(kubectl -n $NS get pods --no-headers 2>/dev/null | awk '{printf "%s:%s:%s ", $1, $2, $3}')
+    echo "$now NODES: $nodes"; echo "$now READY-ENDPOINTS: $endpoints"; echo "$now PODS: $pods"
+    last="$nodes | $endpoints"
+  fi
   sleep 1
-done >> "$OUT" 2>&1
+done >> "$out" 2>&1

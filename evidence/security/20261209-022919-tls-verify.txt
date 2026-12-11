@@ -1,0 +1,24 @@
+# HTTPS 검증 (cert-manager 사내 CA 발급, HTTP 강제 리다이렉트) — 02:29:19
+## 서버가 제시한 인증서
+subject=CN=d2house.internal
+issuer=CN=D2house Internal CA
+notBefore=Dec  8 17:28:32 2026 GMT
+notAfter=Mar  8 17:28:32 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:d2house.internal, IP Address:10.0.xx.xx, IP Address:10.0.xx.xx, IP Address:10.0.xx.xx, IP Address:10.0.xx.xx, IP Address:10.0.xx.xx
+## 프로토콜
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+## cert-manager 상태 (발급자·만료·갱신 예정)
+ready=True notAfter=2027-03-08T17:28:32Z renewalTime=2027-02-06T17:28:32Z
+## 사내 CA 를 신뢰하는 클라이언트 (--cacert d2house-ca.crt, IP 로 접속)
+GET https://<server>/api/employees -> 200 (ssl_verify_result=0)
+POST https://<server>/api/approvals -> 201
+HTTP/2 200 
+strict-transport-security: max-age=31536000
+## 신뢰하지 않는 클라이언트는 거부
+curl without --cacert -> exit 60 (60 = 인증서 검증 실패)
+## HTTP(80)는 HTTPS 로 리다이렉트
+GET http://<server>/api/employees -> 301 location=https://<server>/api/employees
+POST http://<server>/api/approvals -> 308
+Verify return code: 0 (ok)
+Verify return code: 0 (ok)

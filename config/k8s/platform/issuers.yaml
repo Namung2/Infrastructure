@@ -1,0 +1,29 @@
+# 사내 CA 체인: 자체 서명 Issuer → CA 인증서(10년) → CA Issuer. 서비스 인증서는 CA Issuer 가 발급한다.
+# 사용자는 CA 인증서(d2house-ca.crt) 하나만 신뢰하면 되고, 서비스 인증서는 자동 갱신된다.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: d2house-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: D2house Internal CA
+  secretName: d2house-ca
+  duration: 87600h
+  privateKey: { algorithm: ECDSA, size: 256 }
+  issuerRef: { name: selfsigned, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: d2house-ca
+spec:
+  ca:
+    secretName: d2house-ca

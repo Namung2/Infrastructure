@@ -1,0 +1,25 @@
+load window: 15:59 → 16:12
+minute  total  failed  by endpoint
+16:00     831    405    {('approvals', '0'): 115, ('pending', '0'): 91, ('notification', '0'): 80, ('employees', '0'): 119}
+16:01     724    724    {('pending', '0'): 181, ('employees', '0'): 180, ('approvals', '0'): 183, ('notification', '0'): 180}
+16:02     711    711    {('pending', '0'): 173, ('employees', '0'): 180, ('approvals', '0'): 178, ('notification', '0'): 180}
+16:03     710    710    {('pending', '0'): 170, ('approvals', '0'): 180, ('employees', '0'): 180, ('notification', '0'): 180}
+16:04     913    913    {('pending', '0'): 233, ('approvals', '0'): 205, ('employees', '0'): 236, ('notification', '0'): 239}
+16:05     708    708    {('employees', '0'): 173, ('pending', '0'): 180, ('notification', '0'): 179, ('approvals', '0'): 176}
+16:06     717    717    {('employees', '0'): 180, ('approvals', '0'): 177, ('notification', '0'): 180, ('pending', '0'): 180}
+16:07     720    720    {('approvals', '0'): 180, ('employees', '0'): 180, ('notification', '0'): 180, ('pending', '0'): 180}
+16:08    1129    535    {('approvals', '0'): 282, ('employees', '0'): 32, ('notification', '0'): 58, ('pending', '0'): 57, ('pending', '503'): 40, ('employees', '503'): 44, ('notification', '503'): 22}
+16:09    1201    301    {('approvals', '0'): 301}
+16:10    1200    300    {('approvals', '0'): 300}
+16:11    1200    300    {('approvals', '0'): 300}
+16:12     958    258    {('approvals', '0'): 258}
+total failed by endpoint: {('approvals', '0'): 2835, ('pending', '0'): 1445, ('notification', '0'): 1456, ('employees', '0'): 1460, ('pending', '503'): 40, ('employees', '503'): 44, ('notification', '503'): 22}
+minutes with zero failures: 1 / 14
+15:59:48  agent-1=Ready agent-2=Ready agent-3=Ready agent-4=Ready server-1=Ready
+16:02:25 
+16:04:37  agent-1=Ready agent-2=Ready agent-3=Ready agent-4=Ready server-1=Ready
+16:05:01  agent-1=NotReady agent-2=NotReady agent-3=NotReady agent-4=NotReady server-1=Ready
+16:06:16  agent-1=Ready agent-2=NotReady agent-3=NotReady agent-4=NotReady server-1=Ready
+16:07:56  agent-1=Ready agent-2=Ready agent-3=NotReady agent-4=NotReady server-1=Ready
+16:12:31  agent-1=Ready agent-2=Ready agent-3=NotReady agent-4=Ready server-1=Ready
+16:13:39  agent-1=Ready agent-2=Ready agent-3=Ready agent-4=Ready server-1=Ready

@@ -1,0 +1,22 @@
+# Grafana 대시보드 (사이드카가 grafana_dashboard=1 레이블의 ConfigMap 을 자동 등록)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: d2house-sli-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  d2house-sli.json: '{"uid": "d2house-sli", "title": "D2house SLI", "tags": ["d2house"], "timezone": "browser", "schemaVersion": 39, "time": {"from": "now-3h", "to": "now"}, "refresh": "30s", "panels":
+    [{"id": 1, "type": "timeseries", "title": "요청률 (상태 코드별, req/s)", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults":
+    {"unit": "reqps"}, "overrides": []}, "targets": [{"expr": "sum by (code) (rate(traefik_entrypoint_requests_total{entrypoint=~\"web|websecure\"}[2m]))", "legendFormat": "{{code}}", "refId": "A"}]}, {"id":
+    2, "type": "timeseries", "title": "성공률 (5분, SLO 99.9%)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit":
+    "percentunit"}, "overrides": []}, "targets": [{"expr": "d2house:http_success_ratio:5m", "legendFormat": "success ratio", "refId": "A"}]}, {"id": 3, "type": "timeseries", "title": "서비스별 p95 지연 (s)",
+    "gridPos": {"x": 0, "y": 7, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}, "targets": [{"expr": "histogram_quantile(0.95,
+    sum by (le, exported_service) (rate(traefik_service_request_duration_seconds_bucket{exported_service=~\"d2house-.*\"}[5m])))", "legendFormat": "{{exported_service}}", "refId": "A"}]}, {"id": 4, "type":
+    "timeseries", "title": "노드 Ready", "gridPos": {"x": 12, "y": 7, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "short"}, "overrides":
+    []}, "targets": [{"expr": "kube_node_status_condition{condition=\"Ready\",status=\"true\"}", "legendFormat": "{{node}}", "refId": "A"}]}, {"id": 5, "type": "timeseries", "title": "Pod CPU (cores)",
+    "gridPos": {"x": 0, "y": 14, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []}, "targets": [{"expr": "sum by
+    (pod) (rate(container_cpu_usage_seconds_total{namespace=\"d2house\",container!=\"\"}[2m]))", "legendFormat": "{{pod}}", "refId": "A"}]}, {"id": 6, "type": "timeseries", "title": "마지막 백업 성공 후 경과 (s,
+    RPO 900)", "gridPos": {"x": 12, "y": 14, "w": 12, "h": 7}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}, "targets": [{"expr":
+    "time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace=\"d2house\"})", "legendFormat": "{{cronjob}}", "refId": "A"}]}]}'

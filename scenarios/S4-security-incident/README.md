@@ -25,7 +25,7 @@
 | 00:36:56 | **감사 로그**: 최근 Secret 접근 주체 = kubelet(system:node:*) watch, system:admin get (회전 스크립트). 그 외 주체 없음 |
 | 00:38:04 | 대조군: NetworkPolicy 없는 네임스페이스의 Pod 는 인터넷 도달 가능(= 원본 매니페스트 상태) |
 | 00:40:35~00:44:35 | 회전 영향 재측정(부하 1개, 20 req/s): 회전 절차를 한 번 더 실행. MongoDB 단계가 Pod env 의 옛 비밀번호를 써서 실패 → Secret 에서 읽도록 수정 후 성공 (ai-log #11) |
-| 01:01:50~01:04:10 | **Terraform apply** (`-var k3s_token_rotation=2026-12-03`, 사용자 실행): `random_password.k3s_token` 교체 + VM 5대 user_data 갱신. plan 은 "update in-place" 였지만 **CloudStack 이 user_data 반영을 위해 VM 5대를 차례로 재부팅**했다(각 VM `uptime -s` 로 확인). 재생성은 아니어서 디스크·PVC·노드 등록은 유지됐고, 사람 개입 없이 약 2분 30초 만에 전 노드 Ready·Pod 14개 Running 으로 복귀 |
+| 01:01:50~01:04:10 | **Terraform apply** (`-var k3s_token_rotation=2026-12-03`, 사용자 실행): `random_password.k3s_token` 교체 + VM 5대 user_data 갱신. plan 은 "update in-place" 였지만 **CloudStack 이 user_data 반영을 위해 VM 5대를 차례로 재부팅**했다(각 VM `uptime -s` 로 확인). 재생성은 아니어서 디스크·PVC·노드 등록은 유지됐고, 약 2분 30초 만에 전 노드 Ready 로 복귀(부하 없이 관측한 값. 12-11 에 부하를 걸고 다시 재니 서비스 전면 중단은 약 7분 30초였다 — docs/measurements.md 14절) |
 | 01:06:10 | 서버에서 `k3s token rotate` 로 새 토큰 적용 (`config/scripts/rotate-k3s-token.sh`) |
 | 01:06:11~01:06:37 | 에이전트 4대의 토큰 교체 + k3s-agent 재시작 (27초, 컨테이너는 유지) |
 | 01:06:48 | **검증**: 5개 노드 설정의 토큰 해시 = Terraform state 토큰 해시, 서버 재시작 후 /readyz ok, 전 노드 Ready, `terraform plan` = No changes |

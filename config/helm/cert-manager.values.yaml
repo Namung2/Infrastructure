@@ -1,0 +1,27 @@
+# cert-manager 를 서버 노드에 고정한다. 사내 CA 로 D2house 인증서를 발급·자동 갱신한다.
+crds:
+  enabled: true
+nodeSelector: { d2house.io/role: control-plane }
+tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+resources:
+  requests: { cpu: 10m, memory: 48Mi }
+  limits: { memory: 128Mi }
+webhook:
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+  resources:
+    requests: { cpu: 5m, memory: 32Mi }
+    limits: { memory: 96Mi }
+cainjector:
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+  resources:
+    requests: { cpu: 5m, memory: 48Mi }
+    limits: { memory: 128Mi }
+startupapicheck:
+  nodeSelector: { d2house.io/role: control-plane }
+  tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+prometheus:
+  enabled: true
+  servicemonitor:
+    enabled: true

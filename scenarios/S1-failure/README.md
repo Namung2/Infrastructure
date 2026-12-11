@@ -55,4 +55,4 @@
   1. NotReady 판정 전 ~20초 동안 죽은 엔드포인트로 가는 요청이 실패한다 → Traefik `retry` 미들웨어(attempts 2)로 다른 복제본에 재시도하면 사용자 관점 실패를 더 줄일 수 있다(다음 개선).
   2. 결재 처리 서비스의 인메모리 큐: 노드 장애 시 큐 내용(대기 결재)이 유실된다. 재시작 후 큐가 비므로 요청 서비스의 DB(MongoDB) 기준으로 재적재하는 로직 또는 Redis 큐가 필요하다.
   3. MySQL·MongoDB 는 local-path 볼륨이라 해당 노드 장애 시 노드 복귀까지 중단된다(이번 실험은 DB 가 없는 노드를 선택). RTO 는 백업 복구 9초 + 새 노드 기동이며, 공유 스토리지/복제 DB 가 다음 단계다.
-  4. 운영 절차: 노드 장애 알림(Prometheus `KubeNodeNotReady`)을 Alertmanager 수신자에 연결하고, 꺼진 VM 은 콘솔에서 Start 한 뒤 `kubectl get nodes` 로 복귀를 확인한다.
+  4. 운영 절차: 노드 장애 알림 `D2houseNodeNotReady` 를 추가하고 실제 발화를 시험했다(k3s-agent 중지 후 109초에 수신, scenarios/S3-compliance 4.1절). 알림을 받으면 꺼진 VM 은 콘솔에서 Start 한 뒤 `kubectl get nodes` 로 복귀를 확인한다.

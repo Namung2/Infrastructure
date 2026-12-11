@@ -89,16 +89,21 @@ alertmanager:
     global:
       resolve_timeout: 5m
     route:
-      receiver: "null"
+      receiver: "webhook-log"
       group_by: ["alertname", "namespace"]
-      group_wait: 30s
-      group_interval: 5m
+      group_wait: 10s
+      group_interval: 1m
       repeat_interval: 4h
       routes:
+        # Watchdog·InfoInhibitor 는 항상 울리는 점검용 알림이라 버린다
         - receiver: "null"
           matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
     receivers:
       - name: "null"
+      - name: "webhook-log"
+        webhook_configs:
+          - url: "http://alert-logger.monitoring.svc:8080/"
+            send_resolved: true
 
 kube-state-metrics:
   nodeSelector: { d2house.io/role: control-plane }

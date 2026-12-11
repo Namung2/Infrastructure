@@ -1,0 +1,52 @@
+# SLI 기록 규칙과 알림. SLO: 성공률 99.9%, 노드 장애·백업 실패는 즉시 인지.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: d2house-slo
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: d2house.sli
+      rules:
+        # 진입점 메트릭을 쓴다. 서비스 단위 메트릭은 백엔드가 0개일 때의 503 을 세지 않아
+        # 서비스가 통째로 내려간 장애에서 오류율이 0 으로 보인다 (발화 시험에서 확인).
+        - record: d2house:http_requests:rate5m
+          expr: sum(rate(traefik_entrypoint_requests_total{entrypoint=~"web|websecure"}[5m]))
+        - record: d2house:http_errors:rate5m
+          expr: sum(rate(traefik_entrypoint_requests_total{entrypoint=~"web|websecure",code=~"5.."}[5m])) or vector(0)
+        - record: d2house:http_success_ratio:5m
+          expr: 1 - (d2house:http_errors:rate5m / (d2house:http_requests:rate5m > 0))
+    - name: d2house.alerts
+      rules:
+        - alert: D2houseHighErrorRate
+          expr: d2house:http_errors:rate5m / (d2house:http_requests:rate5m > 0) > 0.01
+          for: 2m
+          labels: { severity: page }
+          annotations:
+            summary: "D2house 5xx 비율이 1% 를 넘었다 (SLO 99.9%)"
+        - alert: D2houseNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 1m
+          labels: { severity: page }
+          annotations:
+            summary: "노드 {{ $labels.node }} 가 NotReady — 콘솔에서 VM 상태 확인 후 Start"
+        - alert: D2houseBackupStale
+          expr: time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="d2house"}) > 1800
+          for: 5m
+          labels: { severity: ticket }
+          annotations:
+            summary: "{{ $labels.cronjob }} 가 30분 넘게 성공하지 못했다 (RPO 15분 위반 위험)"
+        - alert: D2houseSingleReplicaDown
+          expr: kube_deployment_status_replicas_available{namespace="d2house",deployment="approval-processing-service"} < 1
+          for: 1m
+          labels: { severity: page }
+          annotations:
+            summary: "결재 처리 서비스(단일 복제본)가 내려갔다"
+        - alert: D2houseCertExpiringSoon
+          expr: certmanager_certificate_expiration_timestamp_seconds{namespace="d2house"} - time() < 14 * 24 * 3600
+          for: 10m
+          labels: { severity: ticket }
+          annotations:
+            summary: "인증서 {{ $labels.name }} 만료까지 14일 미만 — cert-manager 자동 갱신(30일 전)이 실패했는지 확인"

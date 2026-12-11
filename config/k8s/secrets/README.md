@@ -14,3 +14,4 @@ Secret 은 `kubectl create secret` 으로 클러스터에만 만든다. 이 디�
 | mysql-secret | root-password, username, password, database | mysql StatefulSet, employee-service, 백업 CronJob |
 | mongodb-secret | username, password, database | mongodb StatefulSet, approval-request-service, 백업 CronJob |
 | grafana-admin (monitoring ns) | admin-user, admin-password | kube-prometheus-stack |
+| d2house-tls | tls.crt, tls.key (자체 서명, 365일) | Traefik TLSStore default → HTTPS :443 |

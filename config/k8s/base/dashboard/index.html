@@ -349,7 +349,7 @@
         createApp({
             data() {
                 return {
-                    vmIp: localStorage.getItem('vmIp') || '10.0.10.49',
+                    vmIp: localStorage.getItem('vmIp') || '',
                     testing: false,
                     connectionStatus: null,
                     services: [
@@ -700,8 +700,7 @@
             },
             mounted() {
                 this.addLog('대시보드 시작');
-                // VM 연결 테스트를 먼저 하도록 자동 로드 제거
-                this.addLog('💡 VM IP를 설정하고 연결 테스트를 진행하세요');
+                this.loadEmployees();
             }
         }).mount('#app');
     </script>

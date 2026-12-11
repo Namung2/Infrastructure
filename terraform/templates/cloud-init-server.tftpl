@@ -15,6 +15,7 @@ package_update: true
 packages:
   - curl
   - jq
+  - wireguard-tools
 write_files:
   - path: /etc/ssh/sshd_config.d/99-d2house.conf
     permissions: "0644"
@@ -39,6 +40,8 @@ write_files:
       token: ${k3s_token}
       write-kubeconfig-mode: "0640"
       secrets-encryption: true
+      # 노드 간 Pod 트래픽을 WireGuard 로 암호화한다 (기본 VXLAN 은 평문)
+      flannel-backend: wireguard-native
       node-label:
         - d2house.io/role=control-plane
         - d2house.io/cluster=${cluster_name}

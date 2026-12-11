@@ -1,0 +1,153 @@
+{
+    "metrics": {
+        "vus": {
+            "value": 2,
+            "min": 2,
+            "max": 50
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.12592497890843016,
+            "min": 0,
+            "med": 0,
+            "max": 163.477
+        },
+        "iteration_duration": {
+            "avg": 310.6067320315397,
+            "min": 219.499292,
+            "med": 271.308333,
+            "max": 2892.634208,
+            "p(90)": 404.0362080000001,
+            "p(95)": 519.9151998
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0.11560289441235647,
+            "min": 0,
+            "med": 0,
+            "max": 229.546,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "employees_latency": {
+            "min": 19.078,
+            "med": 70.471,
+            "max": 2692.462,
+            "p(90)": 201.90940000000003,
+            "p(95)": 318.5891999999996,
+            "avg": 109.55787851255745
+        },
+        "checks": {
+            "passes": 30818,
+            "fails": 0,
+            "value": 1
+        },
+        "data_sent": {
+            "count": 1156864,
+            "rate": 8554.290493209273
+        },
+        "http_reqs": {
+            "count": 15409,
+            "rate": 113.9399810261722
+        },
+        "http_req_blocked": {
+            "avg": 0.24256246349541466,
+            "min": 0,
+            "med": 0,
+            "max": 252.996,
+            "p(90)": 0.001,
+            "p(95)": 0.001
+        },
+        "http_req_waiting": {
+            "med": 65.956,
+            "max": 2266.002,
+            "p(90)": 179.8308,
+            "p(95)": 264.56879999999995,
+            "avg": 95.66349925368237,
+            "min": 17.87
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "http_req_sending": {
+            "p(90)": 0.119,
+            "p(95)": 0.144,
+            "avg": 0.06081199299110887,
+            "min": 0.008,
+            "med": 0.044,
+            "max": 8.179
+        },
+        "http_req_receiving": {
+            "min": 0.008,
+            "med": 0.098,
+            "max": 2583.027,
+            "p(90)": 18.585400000000003,
+            "p(95)": 64.43719999999918,
+            "avg": 13.833567265883595
+        },
+        "cache_hit": {
+            "passes": 0,
+            "fails": 15409,
+            "value": 0
+        },
+        "iterations": {
+            "count": 15409,
+            "rate": 113.9399810261722
+        },
+        "data_received": {
+            "count": 24577989,
+            "rate": 181738.95777282558
+        },
+        "http_req_duration": {
+            "med": 70.471,
+            "max": 2692.462,
+            "p(90)": 201.90940000000003,
+            "p(95)": 318.5891999999996,
+            "avg": 109.55787851255745,
+            "min": 19.078,
+            "thresholds": {
+                "p(95)<500": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 15409,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 70.471,
+            "max": 2692.462,
+            "p(90)": 201.90940000000003,
+            "p(95)": 318.5891999999996,
+            "avg": 109.55787851255745,
+            "min": 19.078
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "status 200": {
+                "id": "fad9fa412b86fcb03bee97c80dcd61f1",
+                "passes": 15409,
+                "fails": 0,
+                "name": "status 200",
+                "path": "::status 200"
+            },
+            "has employees": {
+                "name": "has employees",
+                "path": "::has employees",
+                "id": "8b23a875810ecd9580bb90e6213b88a5",
+                "passes": 15409,
+                "fails": 0
+            }
+        }
+    }
+}

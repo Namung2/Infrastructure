@@ -5,7 +5,7 @@ import { check, sleep } from 'k6';
 import { Rate, Trend } from 'k6/metrics';
 
 const BASE = __ENV.BASE_URL || 'http://127.0.0.1';
-const NOCACHE = __ENV.NOCACHE === '1';            // 1 이면 요청마다 다른 쿼리로 캐시를 우회
+const NOCACHE = __ENV.NOCACHE === '1'; // 요청마다 다른 쿼리를 붙여 캐시를 우회
 export const cacheHit = new Rate('cache_hit');
 export const latency = new Trend('employees_latency', true);
 
@@ -34,8 +34,7 @@ export default function () {
   const url = NOCACHE ? `${BASE}/api/employees?nocache=${__VU}-${__ITER}` : `${BASE}/api/employees`;
   const res = http.get(url, { tags: { name: 'GET /api/employees' } });
   latency.add(res.timings.duration);
-  const xc = res.headers['X-Cache-Status'] || '';
-  cacheHit.add(xc === 'HIT');
+  cacheHit.add(res.headers['X-Cache-Status'] === 'HIT');
   check(res, {
     'status 200': (r) => r.status === 200,
     'has employees': (r) => r.body && r.body.length > 2,

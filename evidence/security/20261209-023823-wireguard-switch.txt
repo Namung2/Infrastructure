@@ -1,0 +1,20 @@
+02:38:24 전환 시작: flannel vxlan → wireguard-native
+02:38:45 server restarted with flannel-backend=wireguard-native
+02:38:47 all nodes Ready
+agent-1    vxlan
+agent-2    vxlan
+agent-3    vxlan
+agent-4    vxlan
+server-1   vxlan
+02:39:17 (에이전트 재시작이 누락되어 서버만 전환된 상태 — 서버↔워커 Pod 통신 단절 구간 시작 02:38:45)
+agent-1: 1 flannel-wg link
+agent-2: 1 flannel-wg link
+agent-3: 1 flannel-wg link
+agent-4: 1 flannel-wg link
+02:40:17 노드 상태와 backend
+agent-1    Ready   wireguard
+agent-2    Ready   wireguard
+agent-3    Ready   wireguard
+agent-4    Ready   wireguard
+server-1   Ready   wireguard
+02:42:05 워크로드 순차 재시작 완료 (새 MTU 적용)

@@ -1,0 +1,82 @@
+# Alertmanager 웹훅 수신기. 받은 알림을 한 줄씩 로그로 남긴다 (알림 전달 경로 검증용).
+# 운영에서는 Alertmanager 수신자를 Slack 등으로 바꾸고 URL 은 Secret 으로 둔다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alert-logger
+  namespace: monitoring
+data:
+  server.py: |
+    import datetime, http.server, json
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            try:
+                for alert in json.loads(body).get("alerts", []):
+                    labels = alert["labels"]
+                    print(datetime.datetime.now().strftime("%H:%M:%S"), alert["status"].upper(), labels.get("alertname"),
+                          labels.get("severity", ""), alert["annotations"].get("summary", ""), flush=True)
+            except ValueError as error:
+                print("bad payload", error, flush=True)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    http.server.ThreadingHTTPServer(("", 8080), Handler).serve_forever()
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-logger
+  namespace: monitoring
+spec:
+  selector:
+    app: alert-logger
+  ports:
+    - port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-logger
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-logger
+  template:
+    metadata:
+      labels:
+        app: alert-logger
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: { d2house.io/role: control-plane }
+      tolerations: [{ key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: logger
+          image: python:3.12-alpine
+          command: ["python", "-u", "/app/server.py"]
+          ports:
+            - { containerPort: 8080, name: http }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 5m, memory: 24Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          volumeMounts:
+            - { name: app, mountPath: /app, readOnly: true }
+      volumes:
+        - name: app
+          configMap: { name: alert-logger }
